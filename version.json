@@ -1,6 +1,6 @@
 {
- "versionCode": 15,
- "versionName": "3.7",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc15.apk",
- "notes": "3.7: وعود السداد · المصروفات · تعديل الجدول (جماعي) · إشعارات استحقاق لكل عميل · تسديد مبكر · تشفير النسخ الاحتياطية AES-256."
+ "versionCode": 16,
+ "versionName": "3.8",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc16.apk",
+ "notes": "3.8: إصلاح إن الشاشة كانت بترجع لأولها مع أي اختيار · وعود السداد · المصروفات · تعديل الجدول (جماعي) · إشعارات استحقاق لكل عميل · تسديد مبكر · تشفير النسخ الاحتياطية AES-256."
 }
