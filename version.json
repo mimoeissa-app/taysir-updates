@@ -1,11 +1,11 @@
 {
- "versionCode": 18,
- "versionName": "4.0",
- "name": "Taysir-vc18.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc18.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc18.apk",
+ "versionCode": 19,
+ "versionName": "4.1",
+ "name": "Taysir-vc19.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc19.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc19.apk",
  "size": 670938,
- "md5": "25e93fdf41df55c1a37cffaf4f77aa5f",
- "sha256": "10237e80b80170f2827a6b6cc2c59b87da4ee681812a930806606b9dab6e6e69",
- "notes": "4.0: خزنة واحدة بسجل حركة ورصيد بعد كل حركة. المقدمات والتحصيل والمصروفات ومسحوبات المساهم النقدية بتظهر تلقائيًا، مع إيداع وسحب وتمويل وشراء نقدي يدوي. مطابقة النقد الفعلي بتسجل الفرق. التقفيل السنوي والربعي بياخدوا الرصيد من نفس السجل، وسجل الخزنة بيتصدر Excel."
+ "md5": "428805705e13e8f2bcddf07e87c0aed2",
+ "sha256": "50aa5a22694f2802f691df2daad3a47ef13813233a34d571504a265554aff8f6",
+ "notes": "4.1: شاشة تفعيل جديدة مع رقم الجهاز ونسخه، ورسالة مباشرة لواتساب التفعيل بدون عرض الرقم، وتجربة ٧ أيام للتجارب الجديدة. زر تصدير بياناتي يجهّز Excel للعملاء والعقود والأقساط والدفعات والخزنة حتى بعد انتهاء التجربة، من غير كود تفعيل."
 }
