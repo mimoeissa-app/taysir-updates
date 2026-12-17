@@ -1,7 +1,9 @@
 {
   "versionCode": 22,
   "versionName": "4.4",
-  "apk": "Taysir-vc22.apk",
+  "name": "Taysir-vc22.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc22.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc22.apk",
   "size": 691552,
   "md5": "f4f3c159ea0deab4233d9f4d99d0ee4d",
   "sha256": "62b69e7a19e051b81257cf6e1767aeb8b2d89c7704d3bf27908f9a9268fbcfbb",
