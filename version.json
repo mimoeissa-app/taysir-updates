@@ -1,12 +1,12 @@
 {
-  "versionCode": 22,
-  "versionName": "4.4",
-  "name": "Taysir-vc22.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc22.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc22.apk",
-  "size": 691552,
-  "md5": "f4f3c159ea0deab4233d9f4d99d0ee4d",
-  "sha256": "62b69e7a19e051b81257cf6e1767aeb8b2d89c7704d3bf27908f9a9268fbcfbb",
-  "notes": "4.4: تصحيح توزيع الأرباح — ربح ومصروفات كل فترة بقوا بيتحسبوا لوحدهم من تاريخ الحركة، ونصيب المساهم من يوم دخوله بالظبط: اللي قبل تاريخه مش بيتحسب عليه لا ربح ولا مصروف. وفي شاشة التقفيل جدول «إزاي اتوزّع» بيوريك كل فترة ومين فيها. باقي الإصدار زي 4.3 بالحرف.",
-  "publishedAt": "2026-12-17"
+  "versionCode": 23,
+  "versionName": "4.5",
+  "name": "Taysir-vc23.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc23.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc23.apk",
+  "size": 695648,
+  "md5": "dcac0f261b3a7214a26bc84bdea71a56",
+  "sha256": "01e132747df435239ae41f3336900a21c60f37c8d2dbd3531b647e2b35f6cf3b",
+  "notes": "4.5: تصحيحات بعد مراجعة مستقلة. رصيد العقود اللي اتعملها إعادة جدولة مابقاش يخصم المدفوع مرتين (كاوتش 1,800 وديب فريزر 8,830 ومروحتين 3,120 رجعوا، ومتبقي العملاء في تقفيل 2026 بقى 1,267,153.60). الربح القابل للتوزيع مابقاش يطلع صفر لما مبالغ المساهمين ناقصة. الدبل تاب على تأكيد الدفع بيسجل دفعة واحدة. خصم التقريب مابقاش بيخلي أقساط تظهر مفتوحة أو متأخرة. قفل السنة بقى بيمنع إعادة الجدولة والتأجيل والإعفاء والإلغاء. كشف الحساب والطباعة بإجمالي الكارت. التحديث بيتحقق من بصمة SHA-256 وحجم الملف قبل التثبيت، والفيد القديم بيترفض. نفس نظام التحديث ونفس توقيع أندرويد.",
+  "publishedAt": "2026-12-18"
 }
