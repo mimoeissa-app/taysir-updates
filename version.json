@@ -1,11 +1,11 @@
 {
- "versionCode": 20,
- "versionName": "4.2",
- "name": "Taysir-vc20.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc20.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc20.apk",
- "size": 675101,
- "md5": "ebaa876258ff9dca6bb8cac6c6fc054f",
- "sha256": "93da2cd6acefafdc8a9de63f1f9ac6481823f6561528fd683edc2931e9710668",
- "notes": "4.2: النسخ الاحتياطية ما بتنقلش تفعيل الجهاز أو مدة التجربة. إضافة وزّع التواريخ الناقصة في التقارير مع معاينة وتأكيد وسجل وتراجع في نفس الجلسة، من غير تغيير المبالغ. أكواد التفعيل والمولّد الحاليين مستمرين، ومفيش تغيير في نظام التحديث."
+ "versionCode": 21,
+ "versionName": "4.3",
+ "name": "Taysir-vc21.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc21.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc21.apk",
+ "size": 691552,
+ "md5": "8c6ef6edc9bffaf75477cffe1f57d081",
+ "sha256": "05bdf8904c04bdac76cadd1f41f49f3cf3dbf6870f663bb0c5bc4bb31491cda3",
+ "notes": "4.3: استرجاع آمن بمراجعة قبل أي استيراد ونسخة أمان تلقائية على الجهاز، والدمج مابقاش يلمس سنة مقفولة. أرقام التقفيل بقت مطابقة لكروت العملاء (تاريخ حساب واحد ومحرك واحد) مع لقطة محفوظة عند القفل. الرصيد الدائن بند مستقل. تصدير JSON بقى بتحذير إنه غير مشفّر، ونسخ أندرويد التلقائي اتقفل، وإذن الموقع للأجهزة القديمة بس، وشاشة «الصلاحيات وليه». توزيع أرباح المساهمين على صافي الربح بعد المصروفات ومن تاريخ دخول كل مساهم. نفس نظام التحديث ونفس توقيع 4.2."
 }
