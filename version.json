@@ -1,11 +1,11 @@
 {
- "versionCode": 17,
- "versionName": "3.9",
- "name": "Taysir-vc17.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc17.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc17.apk",
- "size": 666775,
- "md5": "903bd8cbae9ccbe0f4817a96ea6cfe17",
- "sha256": "b9aeb9d9889c40a3afa6758ed6f4b8b1c60d1f1f8441b7ccccf230288f319d5b",
- "notes": "3.9: التقفيل السنوي هو اللي بيقفل السنة فعلاً (بعد القفل مفيش تعديل على عقود السنة ولا دفعاتها ولا مصروفاتها)، وتسوية على سنة مقفولة بتتسجل بتاريخ في سنة مفتوحة وبتظهر في بنود السنة اللي بعدها. تقرير كل ٣ شهور (ر١..ر٤) بنفس بنود التقفيل السنوي ونفس ترتيبها بالحرف من غير قفل. التقرير كامل: النقدي المتاح، المتبقي على العملاء ومنه المتأخر بعدد الأقساط والعملاء، إجمالي أصول النشاط، رأس مال المساهمين ومسحوباتهم، عائد رأس المال، وجدول المساهمين بالنسب ونصيب كل واحد والصافي اللي يستلمه. تصدير Excel بنفس البنود + ورقة توزيع + ورقة تسويات."
+ "versionCode": 18,
+ "versionName": "4.0",
+ "name": "Taysir-vc18.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc18.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc18.apk",
+ "size": 670938,
+ "md5": "25e93fdf41df55c1a37cffaf4f77aa5f",
+ "sha256": "10237e80b80170f2827a6b6cc2c59b87da4ee681812a930806606b9dab6e6e69",
+ "notes": "4.0: خزنة واحدة بسجل حركة ورصيد بعد كل حركة. المقدمات والتحصيل والمصروفات ومسحوبات المساهم النقدية بتظهر تلقائيًا، مع إيداع وسحب وتمويل وشراء نقدي يدوي. مطابقة النقد الفعلي بتسجل الفرق. التقفيل السنوي والربعي بياخدوا الرصيد من نفس السجل، وسجل الخزنة بيتصدر Excel."
 }
