@@ -1,6 +1,11 @@
 {
- "versionCode": 16,
- "versionName": "3.8",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc16.apk",
- "notes": "3.8: إصلاح إن الشاشة كانت بترجع لأولها مع أي اختيار · وعود السداد · المصروفات · تعديل الجدول (جماعي) · إشعارات استحقاق لكل عميل · تسديد مبكر · تشفير النسخ الاحتياطية AES-256."
+ "versionCode": 17,
+ "versionName": "3.9",
+ "name": "Taysir-vc17.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc17.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc17.apk",
+ "size": 666775,
+ "md5": "903bd8cbae9ccbe0f4817a96ea6cfe17",
+ "sha256": "b9aeb9d9889c40a3afa6758ed6f4b8b1c60d1f1f8441b7ccccf230288f319d5b",
+ "notes": "3.9: التقفيل السنوي هو اللي بيقفل السنة فعلاً (بعد القفل مفيش تعديل على عقود السنة ولا دفعاتها ولا مصروفاتها)، وتسوية على سنة مقفولة بتتسجل بتاريخ في سنة مفتوحة وبتظهر في بنود السنة اللي بعدها. تقرير كل ٣ شهور (ر١..ر٤) بنفس بنود التقفيل السنوي ونفس ترتيبها بالحرف من غير قفل. التقرير كامل: النقدي المتاح، المتبقي على العملاء ومنه المتأخر بعدد الأقساط والعملاء، إجمالي أصول النشاط، رأس مال المساهمين ومسحوباتهم، عائد رأس المال، وجدول المساهمين بالنسب ونصيب كل واحد والصافي اللي يستلمه. تصدير Excel بنفس البنود + ورقة توزيع + ورقة تسويات."
 }
