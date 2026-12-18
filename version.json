@@ -1,12 +1,12 @@
 {
-  "versionCode": 23,
-  "versionName": "4.5",
-  "name": "Taysir-vc23.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc23.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc23.apk",
+  "versionCode": 24,
+  "versionName": "4.6",
+  "name": "Taysir-vc24.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc24.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc24.apk",
   "size": 695648,
-  "md5": "dcac0f261b3a7214a26bc84bdea71a56",
-  "sha256": "01e132747df435239ae41f3336900a21c60f37c8d2dbd3531b647e2b35f6cf3b",
-  "notes": "4.5: تصحيحات بعد مراجعة مستقلة. رصيد العقود اللي اتعملها إعادة جدولة مابقاش يخصم المدفوع مرتين (كاوتش 1,800 وديب فريزر 8,830 ومروحتين 3,120 رجعوا، ومتبقي العملاء في تقفيل 2026 بقى 1,267,153.60). الربح القابل للتوزيع مابقاش يطلع صفر لما مبالغ المساهمين ناقصة. الدبل تاب على تأكيد الدفع بيسجل دفعة واحدة. خصم التقريب مابقاش بيخلي أقساط تظهر مفتوحة أو متأخرة. قفل السنة بقى بيمنع إعادة الجدولة والتأجيل والإعفاء والإلغاء. كشف الحساب والطباعة بإجمالي الكارت. التحديث بيتحقق من بصمة SHA-256 وحجم الملف قبل التثبيت، والفيد القديم بيترفض. نفس نظام التحديث ونفس توقيع أندرويد.",
+  "md5": "cff4fc51b6eea201e9e6441db1e44f75",
+  "sha256": "3b7d4b86a0fcc350a20af7b6c4ced9dfc49cfba621d51c39f49909230e545ef7",
+  "notes": "4.6: رقم الجهاز بقى رقم أندرويد الحقيقي (ثابت مع التحديث وإعادة التثبيت) بدل رقم عشوائي كان بيتغير ويضيّع الترخيص، وأي ترخيص قديم بيتحوّل لوحده للرقم الجديد من غير كود جديد. فترة التجربة بقت 10 أيام. ولو الكود غلط الرسالة بتعرض رقم الجهاز الحالي، ولو فيه ترخيص مربوط بجهاز تاني الشاشة بتقول كده. باقي الإصدار زي 4.5.",
   "publishedAt": "2026-12-18"
 }
