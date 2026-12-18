@@ -1,12 +1,12 @@
 {
-  "versionCode": 24,
-  "versionName": "4.6",
-  "name": "Taysir-vc24.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc24.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc24.apk",
-  "size": 695648,
-  "md5": "cff4fc51b6eea201e9e6441db1e44f75",
-  "sha256": "3b7d4b86a0fcc350a20af7b6c4ced9dfc49cfba621d51c39f49909230e545ef7",
-  "notes": "4.6: رقم الجهاز بقى رقم أندرويد الحقيقي (ثابت مع التحديث وإعادة التثبيت) بدل رقم عشوائي كان بيتغير ويضيّع الترخيص، وأي ترخيص قديم بيتحوّل لوحده للرقم الجديد من غير كود جديد. فترة التجربة بقت 10 أيام. ولو الكود غلط الرسالة بتعرض رقم الجهاز الحالي، ولو فيه ترخيص مربوط بجهاز تاني الشاشة بتقول كده. باقي الإصدار زي 4.5.",
+  "versionCode": 25,
+  "versionName": "4.7",
+  "name": "Taysir-vc25.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc25.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc25.apk",
+  "size": 699744,
+  "md5": "f8cb00f1bfbf6f906c83b89b6d153cf0",
+  "sha256": "d4f0ba5a524194c1c5a79f6630f07d341c321692aad69f606c9a9208016abdbc",
+  "notes": "4.7: تصدير كل البيانات إكسل من زرار واحد — ملف واحد فيه سبع شيتات (ملخص · العملاء · العقود · الدفعات · المصروفات · المسحوبات · المساهمين) بتواريخ إكسل حقيقية وأرقام حقيقية ورأس ثابت، وشيت ملخص فيه الأرقام الأساسية وسطر إن أي تعديل في الملف مش بيرجع للتطبيق (مفيش استيراد رجوع، ومفيش بيانات ترخيص). وسطر التجربة في الإعدادات بقى يختفي لما الجهاز يبقى مفعّل. والوعد اللي يعدّي ميعاده بقى يظهر في إشعار الموبايل اليومي (9 الصبح) بأسماء العملاء والمبالغ. باقي الإصدار زي 4.6.",
   "publishedAt": "2026-12-18"
 }
