@@ -1,12 +1,12 @@
 {
-  "versionCode": 26,
-  "versionName": "4.8",
-  "name": "Taysir-vc26.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc26.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc26.apk",
+  "versionCode": 27,
+  "versionName": "4.9",
+  "name": "Taysir-vc27.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc27.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc27.apk",
   "size": 703840,
-  "md5": "7b18a1f449b4566b58997f3bc276390e",
-  "sha256": "0606f25b9aff7c16e10c25dcd1841d00810012dc55bd020aaf5bd63adc34b8bb",
-  "notes": "4.8: بحث في كل السجلات — خانة بحث واحدة فوق القايمة في سجل الدفعات · الأقساط (التحصيل) · سجل التعديلات · العقود (كشوف الحسابات) · الوعود · المصروفات · مسحوبات المساهمين · الخزنة · أرقام ناقصة، بتفلتر وإنت بتكتب بالاسم أو برقم التليفون، ومش حساسة للهمزة ولا للتاء المربوطة ولا للمسافات، والتليفون بيتطابق أرقامه بس. وإجماليات الشاشات والطباعة وتصدير Excel بيفضلوا على كل السجلات. باقي الإصدار زي 4.7.",
-  "publishedAt": "2026-12-20"
+  "md5": "8000e629999b2c25fcf3522c1f2e8351",
+  "sha256": "72941bb9e5d76a658cb6d641df4b558cb67baf1324c4d362a6f74a2db5087f0f",
+  "notes": "4.9: التجربة بنهاية ثابتة 31 ديسمبر 2026 لكل جهاز غير مفعّل — مش 10 أيام من أول تشغيل، ومفيش استثناء بعد التاريخ. شاشة التفعيل والإعدادات بيعرضوا «التجربة تنتهي 31 ديسمبر 2026» مع الأيام الباقية، وتنبيه في الرئيسية آخر أسبوع. بعد 31 ديسمبر أي جهاز من غير كود بيتقفل لحد ما يدخل كود التفعيل وبياناته بتفضل محفوظة. الأجهزة المفعّلة بكود صالح مابتتأثرش. باقي الإصدار زي 4.8 (بحث في كل السجلات).",
+  "publishedAt": "2026-12-21"
 }
