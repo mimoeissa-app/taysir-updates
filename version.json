@@ -1,12 +1,12 @@
 {
-  "versionCode": 35,
-  "versionName": "5.7",
-  "name": "Taysir-vc35.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc35.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc35.apk",
-  "size": 728416,
-  "md5": "57f7e58de991139ab58e8bd8c9fd6d1c",
-  "sha256": "2195452e295b2c7a66bae9da6f9af64a8bd6bdd4848c692ecfcb542e53f7d0c8",
-  "notes": "5.7: إصلاح التقفيل السنوي بعد فتح السنة. الشاشة وقائمة السنوات وExcel يعرضوا الدفاتر الحالية في السنة المفتوحة، ولقطة مؤرخة في السنة المقفولة. القفل من جديد يحفظ لقطة جديدة. تصدير Excel يوضح مصدر الأرقام والربح القابل للتوزيع.",
+  "versionCode": 36,
+  "versionName": "5.8",
+  "name": "Taysir-vc36.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc36.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc36.apk",
+  "size": 732512,
+  "md5": "cfe20b2e866114fe22b2add760c65387",
+  "sha256": "14d23b4d1e1ec4c1db2aaeb06ea548c777f0ff6ba389cb3fb0468eeb1695b3ec",
+  "notes": "5.8: زر «صورة توزيع الأرباح» في التقفيل السنوي وتقرير الربع. الصورة تعرض ربح الفترة ومصروفاتها ونصيب الإدارة والمساهمين والمسحوبات والصافي. إصلاح التقفيل من 5.7 مستمر.",
   "publishedAt": "2026-12-26"
 }
