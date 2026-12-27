@@ -1,12 +1,12 @@
 {
-  "versionCode": 40,
-  "versionName": "5.12",
-  "name": "Taysir-vc40.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc40.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc40.apk",
-  "size": 753260,
-  "md5": "6b2dd780615e1e00757df7855fc42e51",
-  "sha256": "00ab0a795a54a708c39728f80c0fb4bdc7454fec015dd74d4a0d9c276837e716",
-  "notes": "5.12: شاشة التحصيل بقت تعرض تاريخ أول قسط مستحق على العقد — مش تاريخ آخر العقد. والقايمة اتقسمت قسمين: «مستحق الآن» اللي تاريخه جه فعلًا وبس، و«القسط الجاي» مرتب بالتاريخ وفيه ميعاد القسط الجاي والمتبقي على العقد. وإجمالي المستحق للتحصيل بقى يحسب المستحق فعلًا — القسط اللي عليه زيادة متقدمة وتاريخه لسه مجاش مبقاش يتحسب مستحق. الأرقام المتبقية على العملاء والعقود زي ما هي.",
+  "versionCode": 39,
+  "versionName": "5.11",
+  "name": "Taysir-vc41.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc41.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc41.apk",
+  "size": 757423,
+  "md5": "79486d8d6e1e5c0356b3a2857252bbbb",
+  "sha256": "6758666ced3764360aa617ee833ae0ae48d6ddc9d014416080031e146ac7aba5",
+  "notes": "5.13: إيداع للمساهم — زرار «إيداع» جنب كل مساهم (المبلغ والتاريخ والملاحظة)، ومبلغه بيزيد من تاريخ الإيداع ونسبته بتتغيّر من نفس اليوم: الربح اللي قبل التاريخ بالنسبة القديمة واللي بعده بالجديدة، يوم بيوم من غير أثر رجعي. وقايمة «إيداعات المساهمين» تحت المسحوبات. والتاريخ في شاشة التحصيل بقى تاريخ أول قسط مستحق بدل تاريخ آخر العقد، والقايمة اتقسمت «مستحق الآن» و«القسط الجاي».",
   "publishedAt": "2026-12-28"
 }
