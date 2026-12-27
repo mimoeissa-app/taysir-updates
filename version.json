@@ -1,12 +1,12 @@
 {
-  "versionCode": 36,
-  "versionName": "5.8",
-  "name": "Taysir-vc36.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc36.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc36.apk",
-  "size": 732512,
-  "md5": "cfe20b2e866114fe22b2add760c65387",
-  "sha256": "14d23b4d1e1ec4c1db2aaeb06ea548c777f0ff6ba389cb3fb0468eeb1695b3ec",
-  "notes": "5.8: زر «صورة توزيع الأرباح» في التقفيل السنوي وتقرير الربع. الصورة تعرض ربح الفترة ومصروفاتها ونصيب الإدارة والمساهمين والمسحوبات والصافي. إصلاح التقفيل من 5.7 مستمر.",
-  "publishedAt": "2026-12-26"
+  "versionCode": 37,
+  "versionName": "5.9",
+  "name": "Taysir-vc37.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc37.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc37.apk",
+  "size": 744934,
+  "md5": "5ecb6d814bf440d0cb7c639d66013e1d",
+  "sha256": "3919baed7891b2852aad775159a86d139695c0db5ae359287b7d08e50842f96f",
+  "notes": "5.9: التقارير بقت ٤ مجموعات منفصلة (العملاء · التحصيل والدفعات · المساهمين والإدارة · المصروفات) وكل مجموعة شاشة لوحدها، والفترة والفلتر فوقها على طول · بحث واحد في الهيدر في أي شاشة (عميل بالاسم أو التليفون · عقد · مساهم · دفعة) بنتايج متجمعة بالنوع · تصدير واستيراد قائمة المساهمين بنفس الملف بين الأجهزة، والاستيراد بيستبدل القائمة كلها بعد معاينة قبل/بعد ونسخة احتياطية تلقائية.",
+  "publishedAt": "2026-12-27"
 }
