@@ -1,12 +1,12 @@
 {
-  "versionCode": 43,
-  "versionName": "5.14",
-  "name": "Taysir-vc43.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc43.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc43.apk",
-  "size": 761519,
-  "md5": "3ff02b69b64b5025e02cf1ba50849d50",
-  "sha256": "e1593bf8214455382d5a9df9e5521c80dede5ad509232d82fddb42898aadc2e0",
-  "notes": "5.14: كل سحب مساهم نقدي من الخزنة وبيتخصم منها على طول (اتشالت خانة طريقة السحب، والسحوبات القديمة بطريقة تانية بقت بتتحسب) · كل عقد جديد بيسجل خروج نقدي تلقائي بسعر الكاش بتاريخ العقد والمقدم بيفضل داخل · كل التأكيدات بقت ديالوج جوه التطبيق بعنوان عربي بدل «تعرض الصفحة في file:///» · وفيها الإيداع للمساهم وكارت المساهم وتعديل التحصيل واسم العميل بيفتح الملف وكارت العقود أول ملف العميل.",
+  "versionCode": 44,
+  "versionName": "5.15",
+  "name": "Taysir-vc44.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc44.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc44.apk",
+  "size": 765615,
+  "md5": "8f9a0ea7a3db041de71890695afb72e6",
+  "sha256": "606ffde1d80d8da0490bc47d9f3f2392e70988c5840b2bc9614308f093775205",
+  "notes": "5.15: كارت «تجميع العقود المفتوحة» أول ملف العميل — عدد العقود · المستحق الشهري (مجموع قيم الأقساط) · المتبقي · المدفوع، للعقود المفتوحة بس (الملغي والمسدد مش داخل)، ونفس الأرقام في المطبوع والصورة. وتصليح عرض رقم التليفون: علامة + بقت في أول الرقم في الشاشة والطباعة والصورة.",
   "publishedAt": "2026-12-28"
 }
