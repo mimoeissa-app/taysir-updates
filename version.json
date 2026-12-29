@@ -1,12 +1,12 @@
 {
-  "versionCode": 44,
-  "versionName": "5.15",
-  "name": "Taysir-vc44.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc44.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc44.apk",
+  "versionCode": 45,
+  "versionName": "5.16",
+  "name": "Taysir-vc45.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc45.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc45.apk",
   "size": 765615,
-  "md5": "8f9a0ea7a3db041de71890695afb72e6",
-  "sha256": "606ffde1d80d8da0490bc47d9f3f2392e70988c5840b2bc9614308f093775205",
-  "notes": "5.15: كارت «تجميع العقود المفتوحة» أول ملف العميل — عدد العقود · المستحق الشهري (مجموع قيم الأقساط) · المتبقي · المدفوع، للعقود المفتوحة بس (الملغي والمسدد مش داخل)، ونفس الأرقام في المطبوع والصورة. وتصليح عرض رقم التليفون: علامة + بقت في أول الرقم في الشاشة والطباعة والصورة.",
+  "md5": "b7aeccfb6fbe0d9d6a8b497abddef3af",
+  "sha256": "68d86020f991165a1354ab9643c0d507b43a5f73b54448f88c51493746380d71",
+  "notes": "5.16: شاشة الإعدادات اتقصّرت — تقريب القسط اتشال (القاعدة ثابتة ومكتوبة في خيارات العقد)، غرامة التأخير بقت لكل عقد في خيارات العقد، ملخص الفتح بقى مفعّل دايمًا، المرونة وحد منع العمليات اتنقلوا لجدول الأقساط، والتذكير بقى شغال تلقائي كل ٣ أيام، وقاعدة المقدم اتنقلت لشاشة عقد جديد وبقت بتتسجل على العقد نفسه.",
   "publishedAt": "2026-12-28"
 }
