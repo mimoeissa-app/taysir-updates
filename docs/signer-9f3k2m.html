@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>موقّع أكواد التيسير (خاص)</title>
+<style>
+body{font-family:'Noto Sans Arabic',system-ui,sans-serif;background:#F6F8F6;color:#14211A;margin:0;padding:18px;line-height:1.7}
+.wrap{max-width:620px;margin:0 auto}
+h1{font-size:19px;margin:0 0 4px}
+.sub{font-size:12px;color:#6B7A70;margin-bottom:14px}
+.card{background:#fff;border:1px solid #E3E9E3;border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:#3E4C43;margin-bottom:6px}
+input,textarea{width:100%;box-sizing:border-box;border:1px solid #DDE5DD;border-radius:10px;padding:10px;font:inherit;font-size:13px;direction:ltr;text-align:left}
+textarea{min-height:70px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+button{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:#1B6B3A;color:#fff;font:inherit;font-size:15px;font-weight:700}
+button.ghost{background:#fff;color:#1B6B3A;border:1px solid #CDE6D4}
+.out{margin-top:10px;font-size:13px;font-weight:700;direction:ltr;text-align:left;color:#1B6B3A;word-break:break-all;min-height:20px;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:11px;color:#8A968D}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+td,th{border-bottom:1px solid #EEF2EE;padding:6px 4px;text-align:right}
+td.code{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-weight:700;word-break:break-all}
+.ok{color:#1B6B3A}.bad{color:#B3261E}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>موقّع أكواد التيسير</h1>
+<div class="sub">الأداة دي خاصة بالمطوّر بس. المفتاح الخاص بيتلصق هنا مرة واحدة وبيتحفظ في المتصفح ده لوحده — مش مكتوب جوه الملف. متبعتش الملف ده لحد ومعاه المفتاح.</div>
+
+<div class="card">
+  <label>المفتاح الخاص (JWK) — يتلصق مرة واحدة</label>
+  <textarea id="priv" placeholder='{"kty":"EC","crv":"P-256","x":"…","y":"…","d":"…"}'></textarea>
+  <button onclick="saveKey()">حفظ المفتاح في المتصفح</button>
+  <div id="kstatus" class="note"></div>
+</div>
+
+<div class="card">
+  <label>رقم الجهاز (زي ما بيظهر في شاشة التفعيل)</label>
+  <input id="dev" placeholder="web-xxxxxxxxxxxxxxxx أو 4b350ad223c49fba" oninput="signOne()">
+  <div class="out" id="code"></div>
+  <button class="ghost" onclick="copyOut()">نسخ الكود</button>
+</div>
+
+<div class="card">
+  <label>أو أكتر من جهاز — كل رقم في سطر</label>
+  <textarea id="list" placeholder="web-aaaaaaaaaaaaaaaa&#10;4b350ad223c49fba" oninput="signList()"></textarea>
+  <table id="tbl"></table>
+</div>
+
+<div class="note">الكود = توقيع ECDSA P-256 على رقم الجهاز بصيغة base64url، وبيبدأ بـ TAYSIR2. التطبيق بيتأكد منه بالمفتاح العام اللي جواه، من غير إنترنت.</div>
+</div>
+<script>
+var LS='taysir_signer_key_v2';
+function b64url(bytes){
+  var s='',i; for(i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function loadKey(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ return null; } }
+function saveKey(){
+  var t=document.getElementById('priv').value.trim();
+  var st=document.getElementById('kstatus');
+  try{
+    var j=JSON.parse(t);
+    if(j.kty!=='EC'||j.crv!=='P-256'||!j.d) throw new Error('مش مفتاح EC P-256');
+    localStorage.setItem(LS,JSON.stringify(j));
+    document.getElementById('priv').value='';
+    st.className='note ok'; st.textContent='المفتاح اتحفظ في المتصفح ده. الملف نفسه مفيهوش أي مفتاح.';
+  }catch(e){ st.className='note bad'; st.textContent='المفتاح مش صالح: '+e.message; }
+}
+function keyPromise(){
+  var j=loadKey();
+  if(!j) return Promise.reject(new Error('لصق المفتاح الخاص الأول'));
+  return crypto.subtle.importKey('jwk',j,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+}
+function codeFor(dev){
+  dev=String(dev||'').trim();
+  if(!dev) return Promise.resolve('');
+  return keyPromise().then(function(k){
+    return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode(dev));
+  }).then(function(sig){ return 'TAYSIR2.'+b64url(new Uint8Array(sig)); });
+}
+function signOne(){
+  var d=document.getElementById('dev').value.trim();
+  var out=document.getElementById('code');
+  if(!d){ out.textContent=''; return; }
+  codeFor(d).then(function(c){ out.textContent=c; }).catch(function(e){ out.textContent=e.message; });
+}
+function copyOut(){
+  var t=document.getElementById('code').textContent||'';
+  if(!t) return;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  else { var el=document.getElementById('code'); var r=document.createRange(); r.selectNode(el); getSelection().removeAllRanges(); getSelection().addRange(r); }
+}
+function signList(){
+  var lines=document.getElementById('list').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var tbl=document.getElementById('tbl');
+  if(!lines.length){ tbl.innerHTML=''; return; }
+  Promise.all(lines.map(function(d){ return codeFor(d).then(function(c){ return [d,c]; }).catch(function(e){ return [d,'ERR '+e.message]; }); }))
+  .then(function(rows){
+    tbl.innerHTML='<tr><th>رقم الجهاز</th><th>الكود</th></tr>'+rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="code">'+r[1]+'</td></tr>'; }).join('');
+  });
+}
+(function(){ var j=loadKey(); if(j){ var s=document.getElementById('kstatus'); s.className='note ok'; s.textContent='المفتاح محفوظ في المتصفح ده ('+j.x.slice(0,8)+'…).'; } })();
+</script>
+</body>
+</html>
