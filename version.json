@@ -1,12 +1,12 @@
 {
-  "versionCode": 59,
-  "versionName": "5.26",
-  "name": "Taysir-vc59.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc59.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc59.apk",
-  "size": 790191,
-  "md5": "2e01f6062fae45a015b7dd1839ae5795",
-  "sha256": "971a1dc86b16235c98c0dcade8af35c4ebca5800573b15e9c4e33c9c03448b6d",
-  "notes": "5.26: كود خاص بيفتح أي جهاز — كود موقّع على حمولة ثابتة (MASTER) بدل رقم الجهاز، من غير تاريخ انتهاء، وبيظهر في الإعدادات «مفعّلة — ترخيص خاص». كود الجهاز العادي زي ما هو، وأي كود متلاعب فيه بيترفض. وفيها كل اللي في 5.25 و5.24 و5.23 و5.22.",
+  "versionCode": 60,
+  "versionName": "5.27",
+  "name": "Taysir-vc60.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc60.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc60.apk",
+  "size": 802521,
+  "md5": "8286e464165d9f33838b80e1e5cc40f2",
+  "sha256": "1cc663d6fd8543b18f281d4aeb4e66b540024cf25de374f656d6e082b71f78e2",
+  "notes": "5.27: شاشة التفعيل بقى فيها QR تحت رقم الجهاز — تمسحه بكاميرا أي موبايل وتاخده للمولّد بدل ما تكتب الرقم. وزرار «امسح الكود (كاميرا)» بيصوّر QR الكود بكاميرا الموبايل والتطبيق يقراه من الصورة ويفعّل على طول، من غير أي صلاحية كاميرا للتطبيق. وفيها كل اللي في 5.26.",
   "publishedAt": "2027-01-01"
 }

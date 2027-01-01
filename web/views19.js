@@ -718,9 +718,15 @@ APP.webUpdateBar=function(vn){
   try{
     if(document.getElementById('web-upd-bar')) return;
     var d=document.createElement('div'); d.id='web-upd-bar';
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:60;background:#0E3D22;color:#fff;border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.22);font-size:12.5px';
-    d.innerHTML='<div style="flex:1;line-height:1.7">فيه إصدار جديد ('+APP.esc(vn)+') — حدّث الصفحة عشان يوصلك.</div>'+
-      '<button class="btn" style="flex:none;padding:8px 12px;font-size:12px" onclick="APP.webReload()">تحديث</button>';
+    d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;width:min(calc(100% - 24px),640px);background:#0E3D22;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;flex-wrap:wrap;align-items:center;gap:10px';
+    var t=document.createElement('div');
+    t.style.cssText='flex:1 1 200px;min-width:0;line-height:1.75;font-size:12.5px';
+    t.textContent='فيه إصدار جديد ('+vn+') — حدّث الصفحة عشان يوصلك.';
+    var b=document.createElement('button');
+    b.className='btn'; b.textContent='تحديث';
+    b.style.cssText='flex:0 0 auto;width:auto;margin:0;padding:9px 18px;font-size:12.5px;border-radius:11px;background:#fff;color:#0E3D22';
+    b.onclick=function(){ APP.webReload(); };
+    d.appendChild(t); d.appendChild(b);
     document.body.appendChild(d);
   }catch(e){}
 };

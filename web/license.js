@@ -101,6 +101,8 @@ APP.licDeviceId=function(){
    التطبيق معاه المفتاح العام بس، فمفيش أي طريقة إن حد يطلّع كود من الملفات. */
 var LIC_PUB={crv:'P-256',kty:'EC',x:'I3evSCsv_0pyg6oJG1l1ITIAMacxWN1Zn7Uc7I15utA',y:'KLFWGZRkcGMH9A2im6kBj6KJeoucPrRDZ10NKG2QFqg'};
 var LIC_PREFIX='TAYSIR2';
+/* حمولة الكود الخاص: توقيع على نص ثابت بدل رقم الجهاز — بيفتح أي جهاز، ومش مربوط برقم */
+var LIC_MASTER='MASTER';
 function b64urlToBytes(t){
   t=String(t||'').replace(/-/g,'+').replace(/_/g,'/');
   while(t.length%4) t+='=';
@@ -112,17 +114,33 @@ APP.licNormCode=function(s){
   return String(s==null?'':s).replace(/\s+/g,'').replace(/^TAYSIR2[.:\-]?/i,'');
 };
 /* بيرجّع Promise<boolean> — التوقيع بيتأكد على رقم الجهاز نفسه */
-APP.licVerify=function(device, codeText){
+APP.licWhy='';
+/* اسم المتصفح وإصداره + هل التحقق الآمن متاح — بيظهر سطر صغير في شاشة التفعيل */
+APP.uaShort=function(){
   try{
-    var sig=b64urlToBytes(APP.licNormCode(codeText));
-    if(sig.length!==64) return Promise.resolve(false);
-    if(!(window.crypto&&crypto.subtle)) return Promise.resolve(false);
+    var u=navigator.userAgent||'', m='';
+    if(/Edg\//.test(u)) m='Edge '+((u.match(/Edg\/(\d+)/)||[])[1]||'');
+    else if(/OPR\//.test(u)) m='Opera '+((u.match(/OPR\/(\d+)/)||[])[1]||'');
+    else if(/Chrome\//.test(u)) m='Chrome '+((u.match(/Chrome\/(\d+)/)||[])[1]||'');
+    else if(/Firefox\//.test(u)) m='Firefox '+((u.match(/Firefox\/(\d+)/)||[])[1]||'');
+    else if(/Version\//.test(u)) m='Safari '+((u.match(/Version\/(\d+)/)||[])[1]||'');
+    else m=((u.split(' ')[0]||'')||'متصفح غير معروف');
+    return m+' · '+(window.isSecureContext?'اتصال آمن':'اتصال غير آمن')+' · '+((window.crypto&&crypto.subtle)?'تحقق آمن متاح':'تحقق آمن غير متاح');
+  }catch(e){ return ''; }
+};
+APP.licVerify=function(device, codeText){
+  APP.licWhy='';
+  try{
+    var raw=APP.licNormCode(codeText);
+    var sig=b64urlToBytes(raw);
+    if(sig.length!==64){ APP.licWhy='طول الكود مش مطابق: فيه '+raw.length+' حرف بعد TAYSIR2 والمفروض 86'; return Promise.resolve(false); }
+    if(!(window.crypto&&crypto.subtle)){ APP.licWhy='المتصفح ده مش بيدعم التحقق الآمن (crypto.subtle) اللي التفعيل محتاجه — افتح من Chrome أو Edge حديث، أو من لينك https'; return Promise.resolve(false); }
     var data=new TextEncoder().encode(String(device||'').trim());
     return crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
       .then(function(k){ return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,data); })
-      .then(function(ok){ return !!ok; })
-      .catch(function(){ return false; });
-  }catch(e){ return Promise.resolve(false); }
+      .then(function(ok){ if(!ok) APP.licWhy='التوقيع مش مطابق لرقم الجهاز ده'; return !!ok; })
+      .catch(function(e){ APP.licWhy='التحقق وقف بخطأ: '+((e&&e.message)||'غير معروف'); return false; });
+  }catch(e){ APP.licWhy='الكود مش مقروء: '+((e&&e.message)||'غير معروف'); return Promise.resolve(false); }
 };
 /* توافق: أي حاجة قديمة بتنادي licCodeFor مش هتشتغل — بنرجّع '' بدل ما تكسر */
 APP.licCodeFor=function(){ return ''; };
@@ -178,9 +196,14 @@ APP.licTrialLeft=function(){
    - كود اترحّل من رقم جهاز قديم (codeDevice) — الترحيل بيحصل مرة واحدة وقت التحديث. */
 function licValid(L){
   if(!L) return '';
+  if(L.grandfathered===true){
+    var d0=APP.licDeviceId();
+    return (d0 && L.device===d0) ? 'grandfathered' : '';
+  }
+  /* الترخيص الخاص: مش مربوط برقم جهاز، وصالح على أي جهاز */
+  if(L.master===true && L.sig===true && L.code) return L.code;
   var dev=APP.licDeviceId();
   if(!dev || L.device!==dev) return '';
-  if(L.grandfathered===true) return 'grandfathered';
   if(L.sig===true && L.code) return L.code;        /* اتأكد بالتوقيع وقت التفعيل، وبيتعاد التأكد عند كل فتح */
   return '';
 }
@@ -189,6 +212,12 @@ function validLegacyCode(L){ var v=licValid(L); return !!v && v!=='grandfathered
 APP.licCode=function(){
   var v=licValid(APP.licEntry());
   return v;
+};
+/* هل الترخيص الحالي «ترخيص خاص» (مش كود جهاز)؟ */
+APP.licMaster=function(){
+  var L=APP.licEntry();
+  if(!L || L.master!==true) return false;
+  return licValid(L)!=='';
 };
 /* ترخيص محفوظ بس مش صالح على الجهاز ده (مربوط بجهاز تاني) — بنعرضه للمستخدم بدل ما نسكت */
 APP.licStale=function(){
@@ -203,6 +232,7 @@ APP.licMigrate=function(){
   try{
     var s=(APP.db&&APP.db.settings)||null; if(!s) return null;
     var L=s.license; if(!L) return null;
+    if(L.master===true) return null;          /* الترخيص الخاص مش مربوط بجهاز، مفيش حاجة تترحّل */
     var dev=APP.licDeviceId(); if(!dev) return null;
     if(L.device===dev) return null;
     var oldDev=String(L.device||'');
@@ -230,7 +260,8 @@ APP.licMigrate=function(){
 APP.licRecheck=function(){
   var L=APP.licEntry();
   if(!L || L.sig!==true) return Promise.resolve(true);
-  return APP.licVerify(L.device, L.code).then(function(ok){
+  var payload=(L.master===true) ? LIC_MASTER : L.device;
+  return APP.licVerify(payload, L.code).then(function(ok){
     if(!ok){ try{ delete APP.db.settings.license; APP.save(); }catch(e){} }
     return ok;
   }).catch(function(){ return true; });
@@ -258,10 +289,21 @@ APP.activate=function(input){
   var dev=APP.licDeviceId(), code=APP.licNormCode(input);
   if(!code) return Promise.resolve(false);
   return APP.licVerify(dev, code).then(function(ok){
-    if(!ok) return false;
-    APP.db.settings.license={sig:true, code:code, device:dev, at:new Date().toISOString()};
+    if(ok) return {master:false};
+    var whyDev=APP.licWhy;
+    return APP.licVerify(LIC_MASTER, code).then(function(okM){
+      if(okM) return {master:true};
+      APP.licWhy=whyDev || APP.licWhy;
+      return null;
+    });
+  }).then(function(res){
+    if(!res) return false;
+    APP.db.settings.license=(res.master
+      ? {sig:true, master:true, code:code, at:new Date().toISOString()}
+      : {sig:true, code:code, device:dev, at:new Date().toISOString()});
     try{ if(APP.db.settings.licenseStale) delete APP.db.settings.licenseStale; }catch(e){}
-    APP.save();
+    try{ APP.save(); }
+    catch(e){ APP.licWhy='مش قادر أحفظ الترخيص على الجهاز: '+((e&&e.message)||'الذاكرة ممتلئة أو المتصفح مانع الحفظ'); return false; }
     if(APP.audit) APP.audit('تفعيل النسخة','اتفعّل التطبيق على الجهاز ده');
     return true;
   });
@@ -275,9 +317,10 @@ APP.activateSubmit=function(){
     if(btn){ btn.disabled=false; btn.textContent='تفعيل'; }
     if(ok){ APP.toast('اتفعّل — أهلاً بيك'); APP.go('#/home'); APP.route(); }
     else {
-      var w=document.getElementById('lic-err');
-      if(w) w.textContent='الكود مش صح لرقم الجهاز ده: '+APP.licDeviceId()+' — راجع الكود اللي اتبعتلك، أو ابعت رقم الجهاز ده تاني.';
-      APP.toast('الكود مش صح لرقم الجهاز ده');
+      var w=document.getElementById('lic-err'), why=String(APP.licWhy||'');
+      var msg=why ? ('مش قادر أفعّل: '+why) : ('الكود مش صح لرقم الجهاز ده: '+APP.licDeviceId()+' — راجع الكود اللي اتبعتلك، أو ابعت رقم الجهاز ده تاني.');
+      if(w) w.textContent=msg;
+      APP.toast(why ? ('التفعيل ما تمش: '+why) : 'الكود مش صح لرقم الجهاز ده');
     }
   }
   try{
@@ -305,8 +348,10 @@ APP.VIEWS.activate=function(){
       '<div id="lic-err" role="status" aria-live="polite"></div><button class="btn" id="lic-go" type="submit">تفعيل</button></form>'+
     '<aside class="lic-safe"><span class="lic-check" aria-hidden="true">✓</span><div><strong>بياناتك ملكك وتقدر تصدّرها في أي وقت.</strong><p>بعد انتهاء التجربة، كل بياناتك بتفضل محفوظة ومش بتتمسح.</p></div></aside>'+
     '<button class="btn ghost lic-export" onclick="APP.licExportData()">تصدير بياناتي</button>'+
-    (tl?'<button class="btn ghost lic-continue" onclick="APP.licContinue()">أكمل التجربة</button>':'')+'</main></div>';
+    (tl?'<button class="btn ghost lic-continue" onclick="APP.licContinue()">أكمل التجربة</button>':'')+
+    '<div id="lic-env" style="text-align:center;font-size:10px;color:#9AA69D;margin-top:10px;direction:ltr"></div></main></div>';
   APP.render(h,null);
+  try{ var envEl=document.getElementById('lic-env'); if(envEl) envEl.textContent=APP.uaShort(); }catch(e){}
 };
 APP.licExportData=function(){
   try{
