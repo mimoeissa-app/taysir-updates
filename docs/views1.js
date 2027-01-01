@@ -54,6 +54,11 @@ APP.VIEWS.home = function(){
      '<button class="bigbtn" onclick="APP.backupAndShare()">نسخة احتياطية</button>'+
      '<button class="bigbtn" onclick="APP.go(\'#/restore-list\')">استرجاع نسخة</button>'+
      '</div>';
+  try{
+    var _u=(APP.updLast?APP.updLast():null)||{};
+    var _upd=_u.error?(' · آخر فحص فشل') : (_u.vc?(_u.newer?(' · فيه إصدار أحدث '+(_u.name||'')):' · إنت على آخر إصدار'):'');
+    h+='<div class="verchip">الإصدار <b>'+APP.esc(APP.VER||'')+'</b>'+_upd+'</div>';
+  }catch(e){}
   /* كارت أحمر واحد على الرئيسية بيفتح «التحذيرات المهمة» (مساهمين · نسخة احتياطية · تأخيرات) */
   if(APP.partnerWarnHtml) h+=APP.partnerWarnHtml();
   try{
