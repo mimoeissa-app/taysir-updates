@@ -101,6 +101,8 @@ APP.licDeviceId=function(){
    التطبيق معاه المفتاح العام بس، فمفيش أي طريقة إن حد يطلّع كود من الملفات. */
 var LIC_PUB={crv:'P-256',kty:'EC',x:'I3evSCsv_0pyg6oJG1l1ITIAMacxWN1Zn7Uc7I15utA',y:'KLFWGZRkcGMH9A2im6kBj6KJeoucPrRDZ10NKG2QFqg'};
 var LIC_PREFIX='TAYSIR2';
+/* حمولة الكود الخاص: توقيع على نص ثابت بدل رقم الجهاز — بيفتح أي جهاز، ومش مربوط برقم */
+var LIC_MASTER='MASTER';
 function b64urlToBytes(t){
   t=String(t||'').replace(/-/g,'+').replace(/_/g,'/');
   while(t.length%4) t+='=';
@@ -194,9 +196,14 @@ APP.licTrialLeft=function(){
    - كود اترحّل من رقم جهاز قديم (codeDevice) — الترحيل بيحصل مرة واحدة وقت التحديث. */
 function licValid(L){
   if(!L) return '';
+  if(L.grandfathered===true){
+    var d0=APP.licDeviceId();
+    return (d0 && L.device===d0) ? 'grandfathered' : '';
+  }
+  /* الترخيص الخاص: مش مربوط برقم جهاز، وصالح على أي جهاز */
+  if(L.master===true && L.sig===true && L.code) return L.code;
   var dev=APP.licDeviceId();
   if(!dev || L.device!==dev) return '';
-  if(L.grandfathered===true) return 'grandfathered';
   if(L.sig===true && L.code) return L.code;        /* اتأكد بالتوقيع وقت التفعيل، وبيتعاد التأكد عند كل فتح */
   return '';
 }
@@ -205,6 +212,12 @@ function validLegacyCode(L){ var v=licValid(L); return !!v && v!=='grandfathered
 APP.licCode=function(){
   var v=licValid(APP.licEntry());
   return v;
+};
+/* هل الترخيص الحالي «ترخيص خاص» (مش كود جهاز)؟ */
+APP.licMaster=function(){
+  var L=APP.licEntry();
+  if(!L || L.master!==true) return false;
+  return licValid(L)!=='';
 };
 /* ترخيص محفوظ بس مش صالح على الجهاز ده (مربوط بجهاز تاني) — بنعرضه للمستخدم بدل ما نسكت */
 APP.licStale=function(){
@@ -219,6 +232,7 @@ APP.licMigrate=function(){
   try{
     var s=(APP.db&&APP.db.settings)||null; if(!s) return null;
     var L=s.license; if(!L) return null;
+    if(L.master===true) return null;          /* الترخيص الخاص مش مربوط بجهاز، مفيش حاجة تترحّل */
     var dev=APP.licDeviceId(); if(!dev) return null;
     if(L.device===dev) return null;
     var oldDev=String(L.device||'');
@@ -246,7 +260,8 @@ APP.licMigrate=function(){
 APP.licRecheck=function(){
   var L=APP.licEntry();
   if(!L || L.sig!==true) return Promise.resolve(true);
-  return APP.licVerify(L.device, L.code).then(function(ok){
+  var payload=(L.master===true) ? LIC_MASTER : L.device;
+  return APP.licVerify(payload, L.code).then(function(ok){
     if(!ok){ try{ delete APP.db.settings.license; APP.save(); }catch(e){} }
     return ok;
   }).catch(function(){ return true; });
@@ -274,8 +289,18 @@ APP.activate=function(input){
   var dev=APP.licDeviceId(), code=APP.licNormCode(input);
   if(!code) return Promise.resolve(false);
   return APP.licVerify(dev, code).then(function(ok){
-    if(!ok) return false;
-    APP.db.settings.license={sig:true, code:code, device:dev, at:new Date().toISOString()};
+    if(ok) return {master:false};
+    var whyDev=APP.licWhy;
+    return APP.licVerify(LIC_MASTER, code).then(function(okM){
+      if(okM) return {master:true};
+      APP.licWhy=whyDev || APP.licWhy;
+      return null;
+    });
+  }).then(function(res){
+    if(!res) return false;
+    APP.db.settings.license=(res.master
+      ? {sig:true, master:true, code:code, at:new Date().toISOString()}
+      : {sig:true, code:code, device:dev, at:new Date().toISOString()});
     try{ if(APP.db.settings.licenseStale) delete APP.db.settings.licenseStale; }catch(e){}
     try{ APP.save(); }
     catch(e){ APP.licWhy='مش قادر أحفظ الترخيص على الجهاز: '+((e&&e.message)||'الذاكرة ممتلئة أو المتصفح مانع الحفظ'); return false; }
