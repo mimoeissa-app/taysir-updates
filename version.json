@@ -1,12 +1,12 @@
 {
-  "versionCode": 57,
-  "versionName": "5.24",
-  "name": "Taysir-vc57.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc57.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc57.apk",
+  "versionCode": 58,
+  "versionName": "5.25",
+  "name": "Taysir-vc58.apk",
+  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc58.apk",
+  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc58.apk",
   "size": 790191,
-  "md5": "b03d7a5531b29442086a33e7a33fc9e7",
-  "sha256": "75738382d80c2dc047fec2043410f1d16800f11d86f7cd85d0c24addea53937a",
-  "notes": "5.24: سطر الإصدار في الرئيسية تحت أزرار الشغل السريع — «الإصدار 5.24 · إنت على آخر إصدار»، ولو فيه إصدار أحدث بيكتب رقمه، ولو آخر فحص فشل بيكتب كده. الغرض إنك تعرف النسخة اللي شغالة من غير ما تدخل الإعدادات وتشوف بعينك إن التحديث وصل. وفيها كل اللي في 5.23 و5.22.",
+  "md5": "04901a128ec1606d7902e7228fc73cdf",
+  "sha256": "51a7c1ca0a644afe29afb98f1b6a2bb3ddf79200d665abf093e7bf7add31695f",
+  "notes": "5.25: شريط «فيه إصدار جديد» في نسخة الويب اتظبط شكله — بقى كارت في نص الشاشة بعرض 640px بالكتير، الكلام في سطر والزرار جنبه، ومش بيتمط على عرض الشاشة. وفيها كمان سطر الإصدار في الرئيسية (5.24) وكل اللي في 5.23 و5.22.",
   "publishedAt": "2027-01-01"
 }
