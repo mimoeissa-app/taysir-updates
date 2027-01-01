@@ -50,6 +50,14 @@ td.code{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;f
   <table id="tbl"></table>
 </div>
 
+<div class="card">
+  <label>كود خاص — بيفتح أي جهاز (لصاحب التطبيق بس)</label>
+  <div class="out" id="master"></div>
+  <button onclick="signMaster()">طلّع الكود الخاص</button>
+  <button class="ghost" onclick="copyMaster()">نسخ الكود الخاص</button>
+  <div class="note">ده توقيع على حمولة ثابتة (MASTER) مش على رقم جهاز، فبيشتغل على أي جهاز ومش بيتقفل. متبعتوش لحد.</div>
+</div>
+
 <div class="note">الكود = توقيع ECDSA P-256 على رقم الجهاز بصيغة base64url، وبيبدأ بـ TAYSIR2. التطبيق بيتأكد منه بالمفتاح العام اللي جواه، من غير إنترنت.</div>
 </div>
 <script>
@@ -102,6 +110,15 @@ function signList(){
   .then(function(rows){
     tbl.innerHTML='<tr><th>رقم الجهاز</th><th>الكود</th></tr>'+rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="code">'+r[1]+'</td></tr>'; }).join('');
   });
+}
+function signMaster(){
+  var out=document.getElementById('master');
+  codeFor('MASTER').then(function(c){ out.textContent=c; }).catch(function(e){ out.textContent=e.message; });
+}
+function copyMaster(){
+  var t=document.getElementById('master').textContent||'';
+  if(!t) return;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
 }
 (function(){ var j=loadKey(); if(j){ var s=document.getElementById('kstatus'); s.className='note ok'; s.textContent='المفتاح محفوظ في المتصفح ده ('+j.x.slice(0,8)+'…).'; } })();
 </script>
