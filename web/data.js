@@ -1,0 +1,1 @@
+window.SEED = {"version": 1, "settings": {"company": "شركة التيسير", "subtitle": "التيسير للتقسيط", "currency": "ج.م", "depositDeductsFromTotal": true, "markupPresets": [15, 30, 45, 60], "monthsPresets": [6, 12, 18, 24]}, "customers": [], "contracts": [], "payments": []};
