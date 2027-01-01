@@ -112,17 +112,33 @@ APP.licNormCode=function(s){
   return String(s==null?'':s).replace(/\s+/g,'').replace(/^TAYSIR2[.:\-]?/i,'');
 };
 /* بيرجّع Promise<boolean> — التوقيع بيتأكد على رقم الجهاز نفسه */
-APP.licVerify=function(device, codeText){
+APP.licWhy='';
+/* اسم المتصفح وإصداره + هل التحقق الآمن متاح — بيظهر سطر صغير في شاشة التفعيل */
+APP.uaShort=function(){
   try{
-    var sig=b64urlToBytes(APP.licNormCode(codeText));
-    if(sig.length!==64) return Promise.resolve(false);
-    if(!(window.crypto&&crypto.subtle)) return Promise.resolve(false);
+    var u=navigator.userAgent||'', m='';
+    if(/Edg\//.test(u)) m='Edge '+((u.match(/Edg\/(\d+)/)||[])[1]||'');
+    else if(/OPR\//.test(u)) m='Opera '+((u.match(/OPR\/(\d+)/)||[])[1]||'');
+    else if(/Chrome\//.test(u)) m='Chrome '+((u.match(/Chrome\/(\d+)/)||[])[1]||'');
+    else if(/Firefox\//.test(u)) m='Firefox '+((u.match(/Firefox\/(\d+)/)||[])[1]||'');
+    else if(/Version\//.test(u)) m='Safari '+((u.match(/Version\/(\d+)/)||[])[1]||'');
+    else m=((u.split(' ')[0]||'')||'متصفح غير معروف');
+    return m+' · '+(window.isSecureContext?'اتصال آمن':'اتصال غير آمن')+' · '+((window.crypto&&crypto.subtle)?'تحقق آمن متاح':'تحقق آمن غير متاح');
+  }catch(e){ return ''; }
+};
+APP.licVerify=function(device, codeText){
+  APP.licWhy='';
+  try{
+    var raw=APP.licNormCode(codeText);
+    var sig=b64urlToBytes(raw);
+    if(sig.length!==64){ APP.licWhy='طول الكود مش مطابق: فيه '+raw.length+' حرف بعد TAYSIR2 والمفروض 86'; return Promise.resolve(false); }
+    if(!(window.crypto&&crypto.subtle)){ APP.licWhy='المتصفح ده مش بيدعم التحقق الآمن (crypto.subtle) اللي التفعيل محتاجه — افتح من Chrome أو Edge حديث، أو من لينك https'; return Promise.resolve(false); }
     var data=new TextEncoder().encode(String(device||'').trim());
     return crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
       .then(function(k){ return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,data); })
-      .then(function(ok){ return !!ok; })
-      .catch(function(){ return false; });
-  }catch(e){ return Promise.resolve(false); }
+      .then(function(ok){ if(!ok) APP.licWhy='التوقيع مش مطابق لرقم الجهاز ده'; return !!ok; })
+      .catch(function(e){ APP.licWhy='التحقق وقف بخطأ: '+((e&&e.message)||'غير معروف'); return false; });
+  }catch(e){ APP.licWhy='الكود مش مقروء: '+((e&&e.message)||'غير معروف'); return Promise.resolve(false); }
 };
 /* توافق: أي حاجة قديمة بتنادي licCodeFor مش هتشتغل — بنرجّع '' بدل ما تكسر */
 APP.licCodeFor=function(){ return ''; };
@@ -261,7 +277,8 @@ APP.activate=function(input){
     if(!ok) return false;
     APP.db.settings.license={sig:true, code:code, device:dev, at:new Date().toISOString()};
     try{ if(APP.db.settings.licenseStale) delete APP.db.settings.licenseStale; }catch(e){}
-    APP.save();
+    try{ APP.save(); }
+    catch(e){ APP.licWhy='مش قادر أحفظ الترخيص على الجهاز: '+((e&&e.message)||'الذاكرة ممتلئة أو المتصفح مانع الحفظ'); return false; }
     if(APP.audit) APP.audit('تفعيل النسخة','اتفعّل التطبيق على الجهاز ده');
     return true;
   });
@@ -275,9 +292,10 @@ APP.activateSubmit=function(){
     if(btn){ btn.disabled=false; btn.textContent='تفعيل'; }
     if(ok){ APP.toast('اتفعّل — أهلاً بيك'); APP.go('#/home'); APP.route(); }
     else {
-      var w=document.getElementById('lic-err');
-      if(w) w.textContent='الكود مش صح لرقم الجهاز ده: '+APP.licDeviceId()+' — راجع الكود اللي اتبعتلك، أو ابعت رقم الجهاز ده تاني.';
-      APP.toast('الكود مش صح لرقم الجهاز ده');
+      var w=document.getElementById('lic-err'), why=String(APP.licWhy||'');
+      var msg=why ? ('مش قادر أفعّل: '+why) : ('الكود مش صح لرقم الجهاز ده: '+APP.licDeviceId()+' — راجع الكود اللي اتبعتلك، أو ابعت رقم الجهاز ده تاني.');
+      if(w) w.textContent=msg;
+      APP.toast(why ? ('التفعيل ما تمش: '+why) : 'الكود مش صح لرقم الجهاز ده');
     }
   }
   try{
@@ -305,8 +323,10 @@ APP.VIEWS.activate=function(){
       '<div id="lic-err" role="status" aria-live="polite"></div><button class="btn" id="lic-go" type="submit">تفعيل</button></form>'+
     '<aside class="lic-safe"><span class="lic-check" aria-hidden="true">✓</span><div><strong>بياناتك ملكك وتقدر تصدّرها في أي وقت.</strong><p>بعد انتهاء التجربة، كل بياناتك بتفضل محفوظة ومش بتتمسح.</p></div></aside>'+
     '<button class="btn ghost lic-export" onclick="APP.licExportData()">تصدير بياناتي</button>'+
-    (tl?'<button class="btn ghost lic-continue" onclick="APP.licContinue()">أكمل التجربة</button>':'')+'</main></div>';
+    (tl?'<button class="btn ghost lic-continue" onclick="APP.licContinue()">أكمل التجربة</button>':'')+
+    '<div id="lic-env" style="text-align:center;font-size:10px;color:#9AA69D;margin-top:10px;direction:ltr"></div></main></div>';
   APP.render(h,null);
+  try{ var envEl=document.getElementById('lic-env'); if(envEl) envEl.textContent=APP.uaShort(); }catch(e){}
 };
 APP.licExportData=function(){
   try{
