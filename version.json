@@ -1,12 +1,12 @@
 {
- "versionCode": 61,
- "versionName": "5.28",
- "name": "Taysir-vc61.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc61.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc61.apk",
+ "versionCode": 62,
+ "versionName": "5.29",
+ "name": "Taysir-vc62.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc62.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc62.apk",
  "size": 806770,
- "md5": "930237edfc3dc6fdc4af789d09a1414d",
- "sha256": "f8d71fb9b6e35a79df070576b9ca1978052ba39712c4235b80ed9e1bac4c82ee",
- "notes": "5.28: إشعارات الأقساط بقت شغالة بجد — المنبّه اليومي بيصحّي الجهاز الساعة ٩ (RTC_WAKEUP + exact لو الإذن مسموح) وبيرجع يجدول بكره، وفي الإعدادات سطر حالة وزرار «جرّب إشعار دلوقتي» وزرار «اسمح بالمنبهات». زرار «نزّل العملاء بلا رقم» (Excel بمعرّف مخفي) + «استيراد الأرقام» بيحدّث التليفون بس بمعاينة قبل الحفظ. دمج سجلين لنفس العميل من ملف العميل (قبل/بعد بالأرقام ثم تأكيد). زرار «ارفع على درايف دلوقتي» لمجلد ثابت بإعداد مرة واحدة.",
+ "md5": "9a73f6d405b0285ef7beea1ffef15614",
+ "sha256": "afc92696f982d85c3ddba25d4140362c2e6802473675be48f04d58cf7d21afb8",
+ "notes": "5.29: تجربة ٧ أيام للعميل الجديد — أي جهاز جديد غير مفعّل بيفتح على ٧ أيام من أول تشغيل مربوطة بالجهاز، والأجهزة المفعّلة أو اللي عليها بيانات مش بتتأثر، والتجارب القديمة اللي خلصت ٣١ ديسمبر مش بتتجدد. إشعارات الأقساط بقت شغالة: منبّه بيصحّي الجهاز ٩ الصبح وبيرجع يجدول بكره، وسطر حالة وزرار «جرّب إشعار دلوقتي» وزرار «اسمح بالمنبهات». زرار «نزّل العملاء بلا رقم» + «استيراد الأرقام» (بيحدّث التليفون بس بمعاينة). دمج سجلين لنفس العميل من ملف العميل. زرار «ارفع على درايف دلوقتي».",
  "publishedAt": "2027-01-01"
 }
