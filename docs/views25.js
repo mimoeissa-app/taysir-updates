@@ -309,6 +309,16 @@ APP.saveClosingSnap=function(y){
 };
 
 /* نموذج التقفيل: نفس البنود ونفس الترتيب للسنوي والربع */
+/* بند «ترحيل»: مجموع حركات نوع diff جوه الفترة — بند مستقل، مش ربح ومش داخل في التوزيع */
+APP.carryIn=function(from,to){
+  var sum=0;
+  try{
+    APP.cashLedger(to).rows.forEach(function(r){
+      if(r.type==='diff' && r.date>=from && r.date<=to) sum=APP.round2(sum+(+r.change||0));
+    });
+  }catch(e){}
+  return APP.round2(sum);
+};
 APP.closingModel=function(year,q){
   var r=APP.periodRange(year,q);
   var isAnnual=!r.q, locked=isAnnual && APP.isYearLocked(r.year);
@@ -342,6 +352,7 @@ APP.closingModel=function(year,q){
     ['نصيب إدارة الشركة ('+APP.pctFmt(APP.adminPct())+'%)', APP.money(pr.mgmt!==undefined?pr.mgmt:APP.adminShare(pr.base)), '', 'نسبة من الربح المحقّق — قابلة للتعديل من إعدادات المساهمين'],
     ['الباقي للمساهمين بنسب مبالغهم', APP.money(pr.pool!==undefined?pr.pool:APP.partnerPool(pr.base)), 'green'],
     ['تسويات من سنوات مقفولة', APP.money(s.settlements), (Math.abs(s.settlements)>0.005?'gold':'')],
+    (Math.abs(APP.carryIn(r.from,r.to))>0.005 ? ['ترحيل (فرق تسوية دفتر الخزنة)', APP.money(APP.carryIn(r.from,r.to)), 'gold', 'مش ربح ومش بيتوزع — فرق تسوية بين معادلة التمويل والخزنة المسجلة'] : null),
     ['الصافي بعد المصروفات والتسويات', APP.money(s.netFinal), 'green'],
     ['ربح متوقع (معلومة)', APP.money(s.expected), 'gold'],
     ['النقدي المتاح', APP.money(s.cash), (s.cash<0?'red':'green'), 'من سجل الخزنة لحد '+APP.fmtDate(s.cashAsOf)+(s.cashChecked?'':' · لسه مفيش مطابقة نقد فعلي')],
@@ -353,6 +364,7 @@ APP.closingModel=function(year,q){
     ['مسحوبات المساهمين من البداية', APP.money(s.cashWithdrawals), '', 'كل اللي اتسحب لحد آخر الفترة'],
     ['عائد رأس المال على الفترة', (pct===null?'—':(pct+'%')), '', (cap>0? (APP.money(s.realized)+' ربح على رأس مال '+APP.money(cap)) : 'مفيش مساهمين مسجلين')]
   ];
+  rows=rows.filter(function(x){ return !!x; });
   return {range:r, s:s, kpis:kpis, rows:rows, partners:partners, cap:cap, locked:locked, isAnnual:isAnnual, year:r.year, q:r.q, snapshotAt:(snap?snap.at:null),
           splitIncomplete:pr.incomplete, splitReasons:pr.reasons||[], distributable:pr.base,
           splitSegments:pr.segments||[],
@@ -374,6 +386,7 @@ APP.exportClosingPeriod=function(year,q){
     ['مصروفات الفترة', s.expenses],
     ['صافي بعد المصروفات', s.netAfterExpenses],
     ['تسويات من سنوات مقفولة', s.settlements],
+    ['ترحيل (فرق تسوية دفتر الخزنة)', APP.carryIn(r.from,r.to)],
     ['الصافي بعد المصروفات والتسويات', s.netFinal],
     ['ربح متوقع (معلومة)', s.expected],
     ['النقدي المتاح', s.cash],
