@@ -1,12 +1,12 @@
 {
- "versionCode": 62,
- "versionName": "5.29",
- "name": "Taysir-vc62.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc62.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc62.apk",
+ "versionCode": 63,
+ "versionName": "5.30",
+ "name": "Taysir-vc63.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc63.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc63.apk",
  "size": 806770,
- "md5": "9a73f6d405b0285ef7beea1ffef15614",
- "sha256": "afc92696f982d85c3ddba25d4140362c2e6802473675be48f04d58cf7d21afb8",
- "notes": "5.29: تجربة ٧ أيام للعميل الجديد — أي جهاز جديد غير مفعّل بيفتح على ٧ أيام من أول تشغيل مربوطة بالجهاز، والأجهزة المفعّلة أو اللي عليها بيانات مش بتتأثر، والتجارب القديمة اللي خلصت ٣١ ديسمبر مش بتتجدد. إشعارات الأقساط بقت شغالة: منبّه بيصحّي الجهاز ٩ الصبح وبيرجع يجدول بكره، وسطر حالة وزرار «جرّب إشعار دلوقتي» وزرار «اسمح بالمنبهات». زرار «نزّل العملاء بلا رقم» + «استيراد الأرقام» (بيحدّث التليفون بس بمعاينة). دمج سجلين لنفس العميل من ملف العميل. زرار «ارفع على درايف دلوقتي».",
+ "md5": "0672c8e950c1dee2223de8fbd2d013ca",
+ "sha256": "cab47e06055ccd1532fc4352978884aefad5bddede5ebab70ed9df66dbdd073e",
+ "notes": "تصحيح مشتريات عقد من مطابقة الجرد: كارت في شاشة الخزنة بيحوّل فرق الجرد لمشتريات نقدية على العقد بتاريخه ويرجّع المطابقة صفر — مرة واحدة بعد تأكيد، والنقد والأرباح والتوزيع مش بيتغيّروا. وأسماء الإدارة تحت سطرها بقت بعلامة «•» بدل السهم اللي كان بيطلع مربوطة في صورة توزيع الأرباح.",
  "publishedAt": "2027-01-01"
 }
