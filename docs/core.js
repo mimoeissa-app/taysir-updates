@@ -359,13 +359,15 @@ APP.applyAdj = function(sch, adj){
 };
 
 /* تقريب الأقساط لـ١٠ — القسط اللي عليه أي دفعة بيفضل بمبلغه المسجل، وأي قسط غير مدفوع بيتقرّب لفوق
-   لأقرب ١٠ وبيفضل بالرقم ده. مفيش تسوية في آخر قسط: إجمالي العقد = مجموع الأقساط. */
+   لأقرب ١٠ وبيفضل بالرقم ده. مفيش تسوية تقريب في آخر قسط: إجمالي العقد = مجموع الأقساط
+   (الاستثناء الوحيد: زيادة دفعة اتخصمت من مبلغ آخر قسط — شوف APP.allocPaySlices). */
 APP.roundUnpaid = function(sch){
   (sch||[]).forEach(function(it){
     if(it.fixed) return;                /* قسط مستورد من ملف — بيفضل بمبلغه زي ما هو */
     if((+it.paid||0) > 0.005) return;   /* عليه دفعة — بيفضل بمبلغه */
     if(it.adj) return;                  /* قسط اتعدّل يدويًا بتعديل عقد — بيفضل بالرقم المحسوب */
     if(it.settled) return;              /* قسط اتخصم منه تسوية دفعة زيادة — بيفضل بالرقم المحسوب */
+    if(it.advCut) return;               /* مبلغه اتخصم منه زيادة دفعة — بيفضل بالرقم بالظبط، مفيش تقريب */
     it.amount = APP.roundUp10(it.amount);
   });
   return sch;
@@ -390,6 +392,8 @@ APP.totalGapOf = function(k){
   if(APP.rescheduleOf && APP.rescheduleOf(k)) return null;
   var _ks0=APP.contractState(k);
   if((+_ks0.discount||0)>0.005) return null;
+  /* الزيادة اللي اتخصمت من مبلغ آخر قسط: مجموع الأقساط أقل من الإجمالي بمقدارها — فرق متعمد مش غلط */
+  if((+_ks0.advCut||0)>0.005) return null;
   var sch=APP.contractSchFinal(k);
   if(!sch.length) return null;
   var sum=APP.schTotal(sch);
@@ -486,9 +490,11 @@ APP.payEntryNoteForDate = function(payDate){
   return 'أُدخلت يوم '+APP.payEntryLabel({createdAt:now.toISOString(), date:payDate});
 };
 
-/* توزيع الدفعات: كل دفعة تتحسب على القسط الحالي لحد مبلغه، وأي زيادة تروح تسوية على آخر قسط
-   (ومن ورا لقدام لو الزيادة أكبر من آخر قسط) — عشان الشهر اللي بعده ما يتحسبش مدفوع.
-   بترجّع قيمة التسوية اللي اتخصمت من آخر الأقساط. */
+/* توزيع الدفعات: كل دفعة تتحسب على القسط الحالي لحد مبلغه، وأي زيادة بتتخصم من مبالغ الأقساط الأخيرة
+   من الآخر للورا (قرار أحمد ٢ يناير ٢٠٢٧: «تتحسب من الأشهر الأخيرة للتسوية لعدم حدوث خطأ»):
+   آخر قسط مبلغه بيقل بالزيادة، ولو خلص يبقى صفر واللي قبله ياخد الباقي، وهكذا لحد ما الزيادة تخلص.
+   الإجمالي والربح ونسب التوزيع والخزنة والمحصّل ما بيتغيّرش: اللي بيتغيّر هو مبلغ القسط نفسه (بيقل)
+   وبيتسجل عليه «مدفوع مقدمًا». أي زيادة أكبر من مجموع الأقساط الباقية بتبقى رصيد للعميل. */
 /* نفس محرك التوزيع، بس بيرجّع كمان شرائح: كل مبلغ واتحسب على أي قسط وفي أي تاريخ دفع.
    ده اللي بيخلّي ربح كل دفعة يتحسب على تاريخ استحقاق القسط (شوف APP.realizedIn). */
 APP.allocPaySlices = function(sch, pays){
@@ -519,21 +525,29 @@ APP.allocPaySlices = function(sch, pays){
       if(sch[ptr].paid >= sch[ptr].amount-0.005) ptr++;
       else closeIfTiny();
     }
+    /* الزيادة بتتخصم من مبالغ الأقساط الأخيرة من الآخر للورا: آخر قسط الأول، ولو خلص يبقى صفر
+       واللي قبله ياخد الباقي، وهكذا. مبلغ القسط هو اللي بيقل، والمدفوع عليه ما بيتغيّرش. */
     for(i=n-1;i>=0 && rem>0.005;i--){
       var room=APP.round2(sch[i].amount-(+sch[i].paid||0));
       if(room<=0.005) continue;
       var cut=Math.min(room, rem);
-      /* الدفعة الزيادة بتتحسب مدفوعة على آخر الأقساط — مبلغ القسط نفسه ما بيتغيّرش أبدًا */
-      sch[i].paid=APP.round2((+sch[i].paid||0)+cut);
-      sch[i].adv=APP.round2((+sch[i].adv||0)+cut);
+      sch[i].amount=APP.round2(sch[i].amount-cut);
+      sch[i].advCut=APP.round2((+sch[i].advCut||0)+cut);
       slices.push({n:sch[i].n, due:sch[i].due, date:(p.date||''), amount:APP.round2(cut)});
       rem=APP.round2(rem-cut);
       prepaid=APP.round2(prepaid+cut);
     }
-    /* زيادة عن إجمالي العقد كله: مالهاش قسط، فبتتحسب في تاريخ الدفع نفسه */
+    /* زيادة عن إجمالي العقد كله: مالهاش قسط، فبتتحسب في تاريخ الدفع نفسه (رصيد للعميل) */
     if(rem>0.005) slices.push({n:null, due:'', date:(p.date||''), amount:rem});
   });
-  return {prepaid:prepaid, slices:slices};
+  /* تنفيذ القرار: مبلغ آخر قسط بيقل بالمقدار اللي اتحسب عليه زيادة، والمدفوع عليه بيقل بنفس المقدار،
+     فالمتبقي عليه ما بيتغيّرش. القيمة اللي اتخصمت بترجع تتضاف على إجمالي الجدول (schedTotal) عشان
+     إجمالي العقد يفضل زي ما هو بالظبط. */
+  /* مجموع اللي اتخصم من مبالغ الأقساط — بيتضاف على إجمالي الجدول عشان إجمالي العقد يفضل زي ما هو */
+  var advCut=0, advCredit=0;
+  (sch||[]).forEach(function(it){ advCut=APP.round2(advCut+(+it.advCut||0)); });
+  (slices||[]).forEach(function(sl){ if(sl.n===null) advCredit=APP.round2(advCredit+sl.amount); });
+  return {prepaid:prepaid, advCut:advCut, advCredit:advCredit, slices:slices};
 };
 APP.allocPay = function(sch, pays){ return APP.allocPaySlices(sch, pays).prepaid; };
 
@@ -622,7 +636,8 @@ APP.contractState = function(k){
   var sch=APP.schedule(k), paid=APP.paidOf(k.id), today=APP.today(), i, it;
   var overdue=0, overdueAmt=0, dueToday=0, dueTodayAmt=0, next=null, remaining=0, graceCnt=0, graceAmt=0, maxLate=0;
   var adj=APP.round2(+k.adjTotal||0);
-  var prepaid = sch.length ? APP.allocPay(sch, APP.paymentsOf(k.id)) : 0;
+  var _al = sch.length ? APP.allocPaySlices(sch, APP.paymentsOf(k.id)) : {prepaid:0, advCut:0};
+  var prepaid = _al.prepaid, advCut = APP.round2(_al.advCut||0), advCredit = APP.round2(_al.advCredit||0);
   if(adj) sch=APP.applyAdj(sch, adj);
   sch=APP.roundUnpaid(sch);
   var grace=APP.graceDaysOf(k);
@@ -638,9 +653,10 @@ APP.contractState = function(k){
   }
   var roundDisc=0;
   for(i=0;i<sch.length;i++) roundDisc=APP.round2(roundDisc+(+sch[i].disc||0));
-  var total = sch.length ? APP.round2(APP.schTotal(sch)) : APP.round2((+k.total||0)+adj);
+  /* إجمالي العقد = مجموع الأقساط + الزيادة اللي اتخصمت من مبلغ آخر قسط — الإجمالي بيفضل زي ما هو */
+  var total = sch.length ? APP.round2(APP.schTotal(sch)+advCut) : APP.round2((+k.total||0)+adj);
   var balance=APP.round2(total-paid-roundDisc);
-  return {sch:sch, paid:paid, prepaid:prepaid, adjTotal:adj, roundDisc:roundDisc, discount:roundDisc,
+  return {sch:sch, paid:paid, prepaid:prepaid, advCut:advCut, advCredit:advCredit, adjTotal:adj, roundDisc:roundDisc, discount:roundDisc,
           total:total, baseTotal:APP.round2((+k.total||0)+adj),
           balance:balance<0?0:balance, credit:balance<0?APP.round2(-balance):0,
           overdue:overdue, overdueAmt:overdueAmt, dueToday:dueToday, dueTodayAmt:dueTodayAmt,
@@ -651,6 +667,7 @@ APP.contractState = function(k){
 /* بنود إجماليات العقد في الطباعة/الكشف — بتظهر سطر الخصم لو فيه باقي صغير اتخصم */
 APP.ctTotals = function(ks){
   var t=[['إجمالي العقد', ks.total], ['المدفوع', ks.paid]];
+  if((+ks.advCut||0)>0.005) t.push(['منها زيادة اتخصمت من آخر قسط', ks.advCut]);
   if((+ks.roundDisc||0)>0.005) t.push(['خصم تقريب', ks.roundDisc]);
   t.push(['المتبقي', ks.balance]);
   return t;
