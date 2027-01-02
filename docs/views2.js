@@ -483,7 +483,16 @@ APP.VIEWS.settings = function(){
       '<button class="m" onclick="APP.pickBackupFolder()">اختيار المجلد</button>'+
       '<button class="m" onclick="APP.backupNow()">نسخة الآن</button>'+
     '</div>'+
-    '<button class="m" style="width:100%;margin-top:8px;background:#1B6B3A;color:#fff;border-color:#1B6B3A" onclick="APP.uploadDrive()">ارفع على درايف (ZIP + Excel)</button>'+
+    '<button class="m" style="width:100%;margin-top:8px;background:#1B6B3A;color:#fff;border-color:#1B6B3A" onclick="APP.driveUp()">ارفع على درايف دلوقتي</button>'+
+    '<div id="du-state" style="font-size:11px;color:#6B7A70;margin-top:6px;font-weight:600;line-height:1.7">'+APP.driveUpLine()+'</div>'+
+    '<div style="font-size:10.5px;color:#6B7A70;margin-top:5px;line-height:1.8">بيرفع النسخة الكاملة (ZIP) على مجلد ثابت في درايفك من غير شير ولا اختيار كل مرة. لو الإعداد لسه مش متظبط، ظبطه مرة واحدة من «إعداد الرفع المباشر» تحت.</div>'+
+    '<details style="margin-top:9px;border-top:1px solid #E6EBE6;padding-top:8px"><summary style="font-size:12px;font-weight:700;cursor:pointer">إعداد الرفع المباشر (مرة واحدة)</summary>'+
+    '<div style="font-size:10.5px;color:#6B7A70;margin-top:6px;line-height:1.8">الرابط والمفتاح بيجيلك من سكربت جوجل اللي بيحط النسخ في مجلد درايفك. الصقهما هنا مرة واحدة وخلاص.</div>'+
+    '<div class="inp" style="margin-top:7px"><label>رابط الرفع</label><input id="du-url" dir="ltr" autocomplete="off" value="'+APP.esc(APP.driveUpCfg().url)+'" placeholder="https://script.google.com/macros/s/.../exec"></div>'+
+    '<div class="inp"><label>مفتاح الرفع</label><input id="du-token" dir="ltr" autocomplete="off" value="'+APP.esc(APP.driveUpCfg().token)+'" placeholder="مفتاح الرفع"></div>'+
+    '<div style="display:flex;gap:8px"><button class="m" onclick="APP.driveUpSet(document.getElementById(\'du-url\').value,document.getElementById(\'du-token\').value)">حفظ الإعداد</button>'+
+    '<button class="m" onclick="APP.driveUp()">جرّب الرفع</button></div></details>'+
+    '<button class="m" style="width:100%;margin-top:8px" onclick="APP.uploadDrive()">أو ارفع من شير أندرويد (ZIP + Excel)</button>'+
     '<div style="font-size:10.5px;color:#6B7A70;margin-top:7px;line-height:1.8">بيفتح شير أندرويد بالملفين مرة واحدة: <b>taysir-backup-&lt;التاريخ&gt;.zip</b> (النسخة الكاملة) و<b>taysir-&lt;التاريخ&gt;.xlsx</b>. اختار درايف من الشير وخلاص — مش محتاج مجلد متحدد.</div>'+
     '<div style="font-size:10.5px;color:#8A5A11;background:#FFF7E6;border-radius:8px;padding:7px 9px;margin-top:7px;line-height:1.8">ملف الإكسل للقراءة والمشاركة بس — مش بيرجّع صور ولا مستندات. الاسترجاع من الـZIP بس.</div>'+
     '<div style="font-size:10.5px;color:#8A968D;margin-top:7px" id="bk-state">'+'</div>'+
@@ -499,6 +508,13 @@ APP.VIEWS.settings = function(){
       '<button class="m" onclick="APP.impTemplateContracts()">قالب العقود (Excel)</button>'+
     '</div>'+
     '<button class="m" style="width:100%;margin-top:8px" onclick="APP.impPick()">اختيار ملف Excel للاستيراد</button>'+
+    '<input type="file" id="phones-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="APP.phonesFilePicked(this)">'+
+    '<div class="lbl2" style="margin-top:14px">العملاء اللي بلا رقم</div>'+
+    '<div style="font-size:10.5px;color:#6B7A70;line-height:1.8">نزّل القايمة في أي وقت، اكتب الموبايل في عمود «الموبايل» بس، وارجع استوردها: بيتحدّث رقم التليفون بس — مفيش أي خانة تانية ولا أي مبلغ بيتلمس، وأي رقم بصيغة غلط بيترفض بسببه.</div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
+      '<button class="m" style="flex:1;min-width:140px" onclick="APP.phonesExport()">نزّل العملاء بلا رقم ('+APP.phonesMissing().length+')</button>'+
+      '<button class="m" style="flex:1;min-width:140px" onclick="APP.phonesPick()">استيراد الأرقام</button>'+
+    '</div>'+
     '<div style="font-size:10.5px;color:#8A968D;margin-top:7px;line-height:1.7">قالبين منفصلين من نفس حقول البرنامج: العملاء (المرجع · الاسم · التليفون · المنطقة · تاريخ الميلاد · العنوان · ملاحظة · حد الائتمان) والعقود (المرجع · مرجع العميل · اسم العميل · الصنف · تاريخ بداية العقد · تاريخ التسجيل · سعر الكاش · المقدم · نسبة المكسب · عدد الشهور · تقريب القسط · إزاحة يوم القسط · الضمان · ملاحظة). وورقة «الأقساط» اختيارية لو عندك جدول أقساط جاهز تمشي عليه زي ما هو.</div></div>'+
     '<div class="lbl2">ترخيص النسخة</div>'+
     '<div class="card" style="padding:12px 13px"><div class="nm">'+
@@ -525,7 +541,12 @@ APP.VIEWS.settings = function(){
     '<div class="lbl2">إشعار الأقساط</div>'+
     '<div class="card" style="padding:12px 13px"><div style="display:flex;align-items:center;gap:10px">'+
       '<div style="flex:1"><div class="nm">إشعار لكل عميل مستحق</div><div class="meta">كل يوم ٩ الصبح: إشعار لكل عميل عليه قسط النهاردة، وإشعار بأقساط بعد ٣ أيام. أكتر من ٥ عملاء في يوم = إشعار واحد مجمّع، وإشعار بالمتأخرات.</div></div>'+
-      '<button class="switch '+(APP.notifOn()?'on':'')+'" onclick="APP.toggleNotif()"></button></div></div>'+
+      '<button class="switch '+(APP.notifOn()?'on':'')+'" onclick="APP.toggleNotif()"></button></div>'+
+      '<div style="font-size:10.5px;color:#6B7A70;margin-top:8px;line-height:1.8">'+APP.esc(APP.notifLine())+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
+        '<button class="m" onclick="APP.notifTest()">جرّب إشعار دلوقتي</button>'+
+        '<button class="m" onclick="APP.notifExact()">اسمح بالمنبهات</button>'+
+      '</div></div>'+
     '<div class="lbl2">تشفير النسخ الاحتياطي</div>'+
     '<div class="card" style="padding:12px 13px"><div style="display:flex;align-items:center;gap:10px">'+
       '<div style="flex:1"><div class="nm">'+(APP.zipPassOn()?'التشفير شغال (AES-256)':(APP.zipLocked()?'التشفير مفعّل — محتاج كلمة السر':'التشفير مقفول'))+'</div><div class="meta">'+
@@ -947,6 +968,9 @@ function route(){
   else if(v==='due-tomorrow') APP.VIEWS.dueTomorrow();
   else if(v==='restore-list') APP.VIEWS.restoreList();
   else if(v==='settings') APP.VIEWS.settings();
+  else if(v==='phones-preview') APP.VIEWS.phonesPreview();
+  else if(v==='mergecust') APP.VIEWS.mergeCust(p[1]);
+  else if(v==='mergeprev') APP.VIEWS.mergePrev(p[1],p[2]);
   else if(v==='statement') APP.VIEWS.statement(p[1]);
   else if(v==='rep-aging') APP.VIEWS.repAging();
   else if(v==='rep-week') APP.VIEWS.repWeek();
