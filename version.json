@@ -1,12 +1,12 @@
 {
- "versionCode": 64,
- "versionName": "5.31",
- "name": "Taysir-vc64.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc64.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc64.apk",
+ "versionCode": 65,
+ "versionName": "5.32",
+ "name": "Taysir-vc65.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc65.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc65.apk",
  "size": 810866,
- "md5": "34dc7c092f23e72730729f329780f600",
- "sha256": "4263b8cf83e60f7ef34b1e3c6ee81e22ecff57f52dd50974caacb2c03c530fa0",
- "notes": "٥.٣١: سؤال إجباري عند حفظ عقد جديد «تمن البضاعة خرج من الخزنة؟» — أيوه بيسجل مشتريات نقدية على العقد بتاريخه (حركة واحدة مربوطة بالعقد)، ولأ بيسجل العقد من غير حركة خزنة، وتقدر تغيّر الإجابة بعدين من تعديل العقد وبتتسجل في سجل التعديلات. وتصحيح مشتريات عقد ٢٨/١٢ بيتنفذ تلقائي أول تشغيل بعد التحديث مرة واحدة، مع رسالة «اتظبط تلقائي» وسطر في سجل التعديلات.",
+ "md5": "cfbcdcd9fdf0b547403fb1d59b30d207",
+ "sha256": "76c3876d92f33e34170cfbd55c9024f7c35a37e810b89ce6cd7bf31d8b7b7a50",
+ "notes": "٥.٣٢: إعادة هيكلة دفتر الخزنة بزرار في الخزنة (قبل/بعد وتأكيد، مرة واحدة): رأس المال بقى ٦ حركات تمويل نقدي بتاريخ ٤/٨/٢٠٢٥، ومشتريات كل عقد بقت سطر لوحدها بتاريخ العقد بسعر الكاش بدل السطر المجمّع، ومطابقتين الجرد القديمة اتشالوا، والباقي بند مسمّى «ترحيل» (−٢٩٦٫٧٣) بيظهر لوحده في التقفيل ومش ربح ومش بيتوزع. الخزنة ١٢٬٥٩٠ والأرباح وأنصبة المساهمين وأرصدة العملاء زي ما هم بالقرش.",
  "publishedAt": "2027-01-01"
 }
