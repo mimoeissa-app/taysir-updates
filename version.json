@@ -1,12 +1,12 @@
 {
- "versionCode": 66,
- "versionName": "5.33",
- "name": "Taysir-vc66.apk",
- "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc66.apk",
- "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc66.apk",
+ "versionCode": 67,
+ "versionName": "5.34",
+ "name": "Taysir-vc67.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc67.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc67.apk",
  "size": 814962,
- "md5": "0c5ab760df2693f5c038a4ea4d2dddbd",
- "sha256": "b45350a6fdc46a2b9ceb422e84b95d4d08ac990c70319ffad78a115720e965b7",
- "notes": "5.33: دفعة أكبر من القسط — الزيادة بتتخصم من مبالغ الأقساط الأخيرة من الآخر للورا: آخر قسط الأول، ولو خلص يبقى صفر واللي قبله ياخد الباقي، لحد ما الزيادة تخلص. مبلغ القسط نفسه هو اللي بيقل، وتحت كل قسط اتخصم منه تحذير «مدفوع مقدمًا»، والقسط اللي خلص بالزيادة بيظهر «مسدد بالزيادة». إجمالي العقد والربح ونسب التوزيع والخزنة والمحصّل ما اتغيروش بالقرش، والقوايم والتذكيرات بتطلب المتبقي بعد الخصم والأقساط اللي خلصت مش بتظهر فيها.",
+ "md5": "c465b948bc74495483d4d8ec9d514033",
+ "sha256": "b4e0e5bf5e628fe25882c8686dd50decd525a1e16aac042fe61bf7f5675611c0",
+ "notes": "5.34: ضغطة واحدة = عملية واحدة — كل أزرار الحفظ والتسجيل في التطبيق (دفعة، عقد جديد، عميل جديد، مصروف، سحب مساهم، إيداع، تأجيل، تعديل، حذف) بتتقفل بعد أول ضغطة لحد ما العملية تخلص، وأي ضغطة تانية بتتلغي؛ ولو دفعة بنفس المبلغ على نفس العقد ونفس التاريخ اتسجلت خلال نص ساعة من دفعة قبلها، التطبيق بيسأل «دفعة مكررة؟» قبل ما يسجل. وسطر «فيه إصدار أحدث» ما بقاش يظهر غير لما رقم إصدار الفيد أعلى فعلاً من المثبت على الجهاز.",
  "publishedAt": "2027-01-01"
 }
