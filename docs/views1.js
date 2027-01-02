@@ -313,6 +313,10 @@ APP.VIEWS.customer = function(id){
        ? '<button class="m" style="margin-top:9px;width:100%" onclick="APP.unarchiveCustomer(\''+c.id+'\')">إرجاع للقوايم</button>'
        : '<button class="m" style="margin-top:9px;width:100%" onclick="APP.archiveCustomer(\''+c.id+'\')">أرشف العميل</button>')+
      '</div>';
+  h+='<div class="note2"><div class="h"><span class="t">سجل مكرر؟</span></div>'+
+     '<div class="b">لو العميل ده متسجل أكتر من مرة (سجل بالرقم وسجل من غيره)، ادمج السجلين في واحد: العقود والدفعات بتتنقل، والسجل التاني بيتشال.</div>'+
+     '<button class="m" style="margin-top:9px;width:100%" onclick="APP.go(\'#/mergecust/'+c.id+'\')">دمج مع عميل تاني</button>'+
+     '</div>';
   h+='</div>';
   APP.render(h,null);
 };
