@@ -2,11 +2,11 @@
 (function(){
 'use strict';
 var APP=window.APP;
-var labels={deposit:'إيداع', withdraw:'سحب', capital:'تمويل رأس مال نقدي', purchase:'شراء بضاعة نقدًا', count:'مطابقة النقد الفعلي', opening:'رصيد افتتاحي', down:'مقدم عقد', pay:'تحصيل قسط', expense:'مصروف نقدي', partner:'سحب مساهم'};
+var labels={deposit:'إيداع', withdraw:'سحب', capital:'تمويل رأس مال نقدي', purchase:'شراء بضاعة نقدًا', count:'مطابقة النقد الفعلي', opening:'رصيد افتتاحي', down:'مقدم عقد', pay:'تحصيل قسط', expense:'مصروف نقدي', partner:'سحب مساهم', diff:'ترحيل'};
 function dateOK(s){ return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && APP.iso(APP.parse(s))===s; }
 function cents(x){ var n=+x; return isFinite(n)&&Math.abs(n)<1e12 ? Math.round(n*100) : 0; }
 function cashMethod(m){ return /^(كاش|نقدي|نقدا|نقدًا|cash)$/i.test(String(m||'').trim()); }
-function manual(k){ return ['deposit','withdraw','capital','purchase','count','opening'].indexOf(k)>=0; }
+function manual(k){ return ['deposit','withdraw','capital','purchase','count','opening','diff'].indexOf(k)>=0; }
 APP.cashLedger=function(asOf){
   var db=APP.db, rows=[], byContract=Object.create(null), names=Object.create(null), partners=Object.create(null);
   var undated=0, unclassified=0, nMissing=0;
@@ -254,6 +254,127 @@ APP.cashOutFix=function(ack){
   APP.toast('اتصحح — النقد زي ما هو');
   APP.VIEWS.cashbox();
 };
+/* ---------- إعادة هيكلة دفتر الخزنة (5.32) ----------
+   المشكلة: رأس المال كان رقم في شاشة المساهمين ومش حركة نقدية، والبضاعة كانت مسجلة
+   في سطر مجمّع واحد (رصيد افتتاحي + مشتريات بنفس المبلغ)، والفجوة بين الاتنين كانت
+   متسجلة كـ«مطابقة جرد». الهيكلة: رأس المال يبقى تمويل نقدي، ومشتريات كل عقد لوحدها
+   بتاريخه، والمطابقتين القديمة تتشال (محتواهم بقى مسجل عقد بعقد)، والباقي يبقى بند
+   «ترحيل» مسمّى. الرصيد ما بيتغيرش بالقرش، ومفيش أي أثر على الأرباح أو التوزيع. */
+var V2_AS='2026-12-31', V2_DATE='2025-08-04';
+APP.cashV2Plan=function(){
+  var db=APP.db||{};
+  if(!db.contracts) return null;
+  if((((db.settings||{}).cashLedgerV2)||{}).at) return null;
+  var moves=db.cashMoves||[];
+  var legacy=moves.filter(function(m){ return m && m.legacyFix; });
+  if(!legacy.length) return null;
+  var counts=moves.filter(function(m){ return m && m.type==='count'; });
+  var undated=(db.contracts||[]).filter(function(k){ return !(k.regDate||k.date) && +k.cash>0; });
+  var goods=(db.contracts||[]).filter(function(k){
+    if(APP.regDateOf(k)>V2_AS) return false;
+    if(!(+k.cash>0)) return false;
+    var d=(k.regDate||k.date)? k.date : V2_DATE;   /* العقد اللي من غير تاريخ هيتأرخ أول الدفتر */
+    if(d>V2_AS) return false;                      /* حركته هتقع بعد التقفيل، مش من شغله */
+    if(!k.cashOut) return true;
+    return (undated.indexOf(k)>=0);
+  });
+  var caps=(db.partners||[]).filter(function(pp){ return APP.round2(+pp.amount||0)>0; });
+  /* الجمع بالقروش بالظبط — عشان المعاينة تطابق اللي الدفتر هيحسبه */
+  var sum=function(arr,f){ var c=0; arr.forEach(function(x){ c+=Math.round((+f(x)||0)*100); }); return c/100; };
+  return {legacy:legacy, counts:counts, undated:undated, goods:goods, caps:caps,
+          legacySum:sum(legacy,function(m){return m.change;}), countsSum:sum(counts,function(m){return m.change;}),
+          goodsSum:sum(goods,function(k){return k.cash;}), capSum:sum(caps,function(pp){return pp.amount;})};
+};
+APP.cashV2Card=function(){
+  var pl=null; try{ pl=APP.cashV2Plan(); }catch(e){ return ''; }
+  if(!pl) return '';
+  return '<div class="card" style="padding:12px 13px;background:#F3F7FB;border-color:#CFE0EF;margin-bottom:10px">'+
+    '<div class="nm" style="color:#1B4B6B">إعادة هيكلة دفتر الخزنة</div>'+
+    '<div class="meta" style="line-height:1.9">رأس المال ('+APP.money(pl.capSum)+') يتسجل تمويل نقدي، ومشتريات '+pl.goods.length+' عقد تتسجل عقد بعقد ('+APP.money(pl.goodsSum)+')، والمطابقتين القديمة تتشال. الرصيد والأرباح والتوزيع ما بيتغيروش.</div>'+
+    '<button class="m" style="margin-top:8px;width:100%" onclick="APP.cashV2Ask()">راجع قبل/بعد ونفّذ</button></div>';
+};
+APP.cashV2Ask=function(){
+  var pl=APP.cashV2Plan();
+  if(!pl){ APP.toast('مفيش حاجة محتاجة إعادة هيكلة'); return; }
+  var led=APP.cashLedger(V2_AS), m=APP.closingModel(2026,0);
+  var cashNow=APP.round2(led.balance), rowsNow=led.rows.length;
+  var purchRows=led.rows.filter(function(r){ return r.type==='purchase'; }).length;
+  var purchSum=APP.round2(led.rows.filter(function(r){ return r.type==='purchase'; }).reduce(function(a,r){ return a+Math.abs(r.change); },0));
+  var capRows=led.rows.filter(function(r){ return r.type==='capital'; }).length;
+  var cntRows=led.rows.filter(function(r){ return r.type==='count'; }).length;
+  /* بعد الهيكلة: كل عقد مسجل لحد التقفيل وليه سعر كاش بيبقى له سطر مشتريات */
+  var goodsAfterC=0;
+  (APP.db.contracts||[]).forEach(function(k){
+    if(APP.regDateOf(k)>V2_AS) return;
+    if(!(+k.cash>0)) return;
+    var d=(k.regDate||k.date)? k.date : V2_DATE;
+    if(d>V2_AS) return;
+    goodsAfterC+=Math.round((+k.cash||0)*100);
+  });
+  var goodsAfter=goodsAfterC/100;
+  var projected=APP.round2(cashNow - pl.legacySum - pl.countsSum + pl.capSum - pl.goodsSum);
+  var diff=APP.round2(cashNow - projected);
+  var row=function(a,b,c){ return '<div class="tt"><span>'+a+'</span><b>'+b+(c?(' <span style="font-weight:400;color:#6B7A70">'+c+'</span>'):'')+'</b></div>'; };
+  var d=document.createElement('div'); d.id='overlay';
+  d.innerHTML='<div class="overlay"><div class="topbar"><button class="iconbtn" onclick="APP.closeOverlay()">'+APP.BACK+'</button><h1>إعادة هيكلة دفتر الخزنة</h1></div><div class="scroll">'+
+    '<div class="card" style="padding:11px 13px"><div class="nm">قبل ← بعد</div>'+
+      row('سطور الخزنة', rowsNow+' ← '+(rowsNow - pl.legacy.length - pl.counts.length + pl.caps.length + pl.goods.length + 1))+
+      row('سطور المشتريات', purchRows+' ← '+(purchRows - pl.legacy.filter(function(x){return x.type==='purchase';}).length + pl.goods.length))+
+      row('مشتريات إجمالي', APP.money(purchSum)+' ← '+APP.money(goodsAfter))+
+      row('رأس المال كحركة نقدية', capRows+' سطر ← '+pl.caps.length+' سطر · '+APP.money(pl.capSum))+
+      row('مطابقات الجرد', cntRows+' سطر ← 0 سطر')+
+      row('بند «ترحيل»', '— ← '+APP.money(diff))+
+    '</div>'+
+    '<div class="card" style="padding:11px 13px"><div class="nm">الأرقام اللي مش بتتغير</div>'+
+      row('الخزنة', APP.money(cashNow)+' ← '+APP.money(cashNow))+
+      row('الربح القابل للتوزيع', APP.money(m.distributable)+' ← '+APP.money(m.distributable))+
+      row('متبقي على العملاء', APP.money(m.s.balanceEnd)+' ← '+APP.money(m.s.balanceEnd))+
+      row('أنصبة المساهمين', m.partners.length+' مساهم — زي ما هم')+
+    '</div>'+
+    '<div class="card" style="padding:11px 13px;background:#FFF8E9;border-color:#F0DFB8"><div class="meta" style="line-height:1.9;color:#7A5B12">'+
+      'اللي بيتشال: رصيد افتتاحي ومشتريات مجمّعة (سطرين)، ومطابقتين الجرد ('+APP.money(pl.countsSum)+').<br>'+
+      'اللي بيتضاف: '+pl.caps.length+' سطر تمويل رأس مال · '+pl.goods.length+' سطر مشتريات عقد بعقد · سطر «ترحيل» '+APP.money(diff)+'.<br>'+
+      'بيتنفذ مرة واحدة، ومفيش أي تعديل على الأرباح أو التوزيع أو أرصدة العملاء.</div></div>'+
+    '<button class="btn" onclick="APP.cashV2Run()">نفّذ إعادة الهيكلة</button>'+
+    '<button class="btn ghost" onclick="APP.closeOverlay()">إلغاء</button>'+
+    '<div style="height:12px"></div></div></div>';
+  document.body.appendChild(d);
+};
+APP.cashV2Run=function(){
+  var pl=APP.cashV2Plan();
+  if(!pl){ APP.closeOverlay(); APP.toast('مفيش حاجة محتاجة إعادة هيكلة'); return; }
+  var db=APP.db, before=APP.round2(APP.cashLedger(V2_AS).balance);
+  if(!db.settings) db.settings={};
+  /* نسخة احتياطية للحقول اللي بتتغير — للرجوع لو حصل أي حاجة */
+  var backup={at:new Date().toISOString(), cashMoves:JSON.parse(JSON.stringify(db.cashMoves||[])),
+              contracts:(db.contracts||[]).map(function(k){ return {id:k.id, cashOut:k.cashOut, date:k.date, regDate:k.regDate}; })};
+  var removedNotes=pl.legacy.concat(pl.counts).map(function(x){ return x.type+' '+APP.fmtDate(x.date)+' '+APP.money(x.change); });
+  /* ١) العقد اللي من غير تاريخ: يتأرخ أول يوم في الدفتر عشان مشترياته تتحسب */
+  pl.undated.forEach(function(k){ k.date=V2_DATE; k.regDate=V2_DATE; });
+  /* ٢) شيل الترحيل القديم والمطابقتين */
+  db.cashMoves=(db.cashMoves||[]).filter(function(m){ return !(m && (m.legacyFix || m.type==='count')); });
+  /* ٣) مشتريات كل عقد لوحدها */
+  pl.goods.forEach(function(k){ k.cashOut=1; });
+  /* ٤) رأس المال تمويل نقدي */
+  pl.caps.forEach(function(pp){
+    db.cashMoves.push({id:APP.uid('cm'), type:'capital', date:V2_DATE,
+      note:'إبداع '+pp.name+(pp.amountDate?(' (تاريخ المساهم المسجل '+APP.fmtDate(pp.amountDate)+')'):''),
+      change:APP.round2(+pp.amount||0), createdAt:new Date().toISOString()});
+  });
+  /* ٥) بند الترحيل = الفرق اللي بيسيب الرصيد زي ما هو بالقرش */
+  var now=APP.round2(APP.cashLedger(V2_AS).balance), diff=APP.round2(before-now);
+  db.cashMoves.push({id:APP.uid('cm'), type:'diff', date:V2_AS,
+    note:'ترحيل — فرق تسوية دفتر الخزنة بعد تسجيل مشتريات العقود عقد بعقد ورأس المال كتمويل نقدي. مش ربح ومش بيتوزع',
+    change:diff, createdAt:new Date().toISOString()});
+  db.settings.cashLedgerV2={at:new Date().toISOString(), before:before, after:APP.round2(APP.cashLedger(V2_AS).balance),
+    diff:diff, goods:pl.goods.length, capital:pl.caps.length, removed:removedNotes};
+  db.settings.cashLedgerV2Backup=backup;
+  if(APP.audit) APP.audit('إعادة هيكلة دفتر الخزنة', 'رأس مال '+APP.money(pl.capSum)+' كتمويل نقدي · مشتريات '+pl.goods.length+' عقد ('+APP.money(pl.goodsSum)+') · شيل '+removedNotes.length+' سطر ترحيل/مطابقة · بند «ترحيل» '+APP.money(diff)+' · الخزنة '+APP.money(before)+' زي ما هي');
+  APP.save();
+  APP.closeOverlay();
+  APP.toast('اتعملت إعادة الهيكلة — الخزنة زي ما هي');
+  APP.VIEWS.cashbox();
+};
 APP.addCashMove=function(kind,date,amount,note){
   note=String(note||'').trim();
   if(!manual(kind)||!dateOK(date)||date>APP.today()||(kind==='count'&&date!==APP.today())) return 'اختار تاريخ حركة صحيح لحد النهارده';
@@ -301,6 +422,7 @@ APP.VIEWS.cashbox=function(){
   h+='<div class="scroll"><div class="hero"><div class="l">رصيد الخزنة المسجّل</div><div class="v">'+APP.cur(m.balance)+'</div><div class="s">'+
     (m.lastCount?'آخر مطابقة: '+APP.fmtDate(m.lastCount.date)+' · '+APP.cur(m.lastCount.counted):'لسه مفيش مطابقة مع النقد الموجود فعلاً')+'</div></div>';
   try{ h+=APP.cashOutFixNoticeHtml(); }catch(e){}
+  try{ h+=APP.cashV2Card(); }catch(e){}
   h+='<button class="btn" onclick="APP.cashForm(\'deposit\')">تسجيل حركة نقدية</button><button class="btn ghost" onclick="APP.cashForm(\'count\')">مطابقة النقد الفعلي</button>';
   if(m.balance<0) h+='<div class="card" style="padding:10px;color:#B3261E">الرصيد المسجّل بالسالب. راجع الحركات وطابق النقد الموجود.</div>';
   if(m.nMissing) h+='<div class="card" style="padding:10px 12px"><div class="meta">' + m.nMissing +' حركة ناقصة البيانات مش داخلة في رصيد النقدية: '+APP.money(m.undated)+' من غير تاريخ، و'+APP.money(m.unclassified)+' من غير طريقة دفع.</div></div>';
