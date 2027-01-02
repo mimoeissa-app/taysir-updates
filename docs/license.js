@@ -147,15 +147,20 @@ APP.licCodeFor=function(){ return ''; };
 APP.licNorm=function(s){ return APP.licNormCode(s); };
 APP.licEntry=function(){ return (APP.db && APP.db.settings && APP.db.settings.license)||null; };
 
-/* فترة التجربة: نهاية ثابتة يوم TRIAL_END لكل جهاز غير مفعّل — سواء نزّل التطبيق قبل
-   التاريخ ده أو بعده. بعد TRIAL_END مفيش تجربة خالص: لازم كود تفعيل.
-   الجهاز المفعّل بكود صالح مش بيتأثر بأي حاجة من دي. */
+/* فترة التجربة (من ٥.٢٩): أي جهاز جديد غير مفعّل بيفتح على تجربة ٧ أيام من أول تشغيل،
+   ومربوطة بالجهاز (لو النسخة اتنقلت لجهاز تاني التجربة مش بتتنقل معاها).
+   الأجهزة القديمة اللي تجربتها خلصت يوم ٣١ ديسمبر ٢٠٢٦ بتفضل منتهية — مش بتتجدد.
+   الجهاز المفعّل بكود صالح أو اللي عليه بيانات (grandfather) مش بيتأثر بأي حاجة من دي. */
 var TRIAL_END='2026-12-31';
-APP.licTrialDays=function(){ return 0; };
+var TRIAL_DAYS=7;
+APP.licTrialDays=function(){
+  var t=((APP.db&&APP.db.settings)||{}).licTrial;
+  return (t && t.v===2) ? TRIAL_DAYS : 0;
+};
 APP.licTrialEndDate=function(){
   var s=(APP.db&&APP.db.settings)||{}, t=s.licTrial;
   if(!t || !t.start) return '';
-  return TRIAL_END;
+  return t.end || TRIAL_END;
 };
 /* نص جاهز للشاشات: «التجربة تنتهي 31 ديسمبر 2026» */
 APP.licTrialLabel=function(){
@@ -172,9 +177,10 @@ function daysBetween(a,b){
 APP.licStartTrial=function(){
   try{
     var s=APP.db.settings||{};
+    /* تجربة موجودة أصلاً (حتى لو منتهية) — مفيش تجديد تلقائي */
     if(s.licTrial && s.licTrial.start) return s.licTrial;
-    /* بنسجّل بداية التجربة للمراجعة بس — النهاية ثابتة يوم TRIAL_END مهما كانت البداية */
-    s.licTrial={start:APP.today(), last:APP.today(), days:0};
+    var end=APP.iso(new Date(Date.now()+TRIAL_DAYS*86400000));
+    s.licTrial={start:APP.today(), last:APP.today(), days:TRIAL_DAYS, v:2, end:end, dev:APP.licDeviceId()};
     APP.save();
     return s.licTrial;
   }catch(e){ return null; }
@@ -187,7 +193,13 @@ APP.licTrialLeft=function(){
   if(!t || !t.start) return 0;
   var today=APP.today();
   if(!t.last || today>t.last){ t.last=today; APP.save(); }
-  /* التجربة بتنتهي 31 ديسمبر 2026 لكل جهاز غير مفعّل — مفيش عدّاد أيام من أول تشغيل */
+  if(t.v===2 && t.end){
+    /* تجربة ٧ أيام مربوطة بالجهاز */
+    try{ if(t.dev && String(t.dev)!==String(APP.licDeviceId())) return 0; }catch(e){}
+    var l2 = daysBetween(today,t.end)+1;
+    return l2>0 ? Math.min(l2,TRIAL_DAYS) : 0;
+  }
+  /* الأجهزة القديمة: النهاية الثابتة 31 ديسمبر 2026 — منتهية وخلاص، مش بتتجدد */
   var left = (today<=TRIAL_END) ? (daysBetween(today,TRIAL_END)+1) : 0;
   return left>0?left:0;
 };
