@@ -102,7 +102,10 @@ APP.periodStats=function(from,to){
   out.cashWithdrawals=(APP.db.withdrawals||[]).reduce(function(a,w){ return w.date&&w.date<=to?APP.round2(a+(+w.amount||0)):a; },0);
   out.overdueCustomers=Object.keys(out._odCust||{}).length;
   delete out._odCust;
-  out.capital=APP.round2((APP.db.partners||[]).reduce(function(a,x){ return a+(APP.partnerAmount?APP.partnerAmount(x):(+x.amount||0)); },0));
+  /* رأس المال بيتحسب بتاريخ الفترة: الترحيلات اللي بتاريخ لاحق (١/١ من السنة الجديدة) مش بتدخل في رأس مال سنة سابقة.
+     والمبالغ المجدولة (التزامات) مش رأس مال أصلًا — فهي مش داخلة هنا. */
+  out.capital=APP.round2((APP.db.partners||[]).reduce(function(a,x){
+    return a+(APP.partnerCapitalAt ? APP.partnerCapitalAt(x, to) : (+x.amount||0)); },0));
   out.assets=APP.round2(out.cash+out.balanceEnd-out.creditEnd);
   out.settlements=APP.settlementsIn(from,to);
   out.netAfterExpenses=APP.round2(out.realized-out.expenses);
