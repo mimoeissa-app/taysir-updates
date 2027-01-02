@@ -122,6 +122,15 @@ APP.editContract=function(kid, keep){
     '<div class="lbl2">تاريخ بداية العقد</div>'+
     '<div class="inp"><input type="date" id="ec-date" value="'+APP.esc(APP._ec.date||k.date||'')+'" onchange="APP._ec.date=this.value;APP._ec.dateAck=\'\';APP.ecCalc()"></div>'+
     '<div style="font-size:10.5px;color:#6B7A70;margin:-2px 2px 8px;line-height:1.7">تاريخ التسجيل '+APP.fmtDate(APP.regDateOf(k))+' — ثابت ومش بيتغير. سنة العقد والتقفيل السنوي ماشيين عليه.</div>'+
+    '<div class="lbl2">مشتريات العقد من الخزنة</div>'+
+    '<div class="card" style="padding:11px 13px"><div style="display:flex;align-items:center;gap:10px">'+
+      '<div style="flex:1"><div class="nm">تمن البضاعة خرج من الخزنة؟</div><div class="meta">'+
+        (k.cashOut
+          ? ('مسجل: خروج '+APP.money(+k.cash||0)+' ج.م من الخزنة بتاريخ '+APP.fmtDate(k.date||APP.regDateOf(k))+' — حركة واحدة على العقد.')
+          : 'مسجل: مفيش حركة خزنة على العقد. لو الفلوس خرجت فعلًا، سجّلها من هنا.')+
+      '</div></div>'+
+      '<button class="switch '+(k.cashOut?'on':'')+'" onclick="APP.ecCashOutAsk()"></button>'+
+    '</div></div>'+
     '<div id="ec-dateres"></div>'+
     '<div id="ec-res"></div>'+
     '<button class="btn" onclick="APP.ecSave()">تنفيذ التعديل</button>'+
@@ -230,6 +239,32 @@ APP.ecAsk=function(nd){
   document.body.appendChild(d);
 };
 APP.ecBack=function(){ var f=APP._ec; APP.closeOverlay(); if(f) APP.editContract(f.kid, true); };
+/* تغيير إجابة سؤال الخزنة بعد الحفظ: حركة واحدة على العقد، مسجلة في سجل التعديلات، ومش بتتكرر */
+APP.ecCashOutAsk=function(){
+  var f=APP._ec; if(!f) return;
+  var k=APP.db.contracts.filter(function(x){ return x.id===f.kid; })[0]; if(!k) return;
+  var amt=APP.round2(+k.cash||0), d=k.date||APP.regDateOf(k), on=!!k.cashOut;
+  if(amt<=0){ APP.toast('سعر الكاش صفر — مفيش مبلغ يتسجل'); return; }
+  if(APP.isYearLocked && APP.isYearLocked(APP.yearOf(d))){ APP.toast('سنة '+APP.yearOf(d)+' مقفولة — مينفعش تغيّر حركة الخزنة فيها'); return; }
+  APP.askBox('مشتريات العقد من الخزنة',
+    (on
+      ? ('هيتشال سطر المشتريات '+APP.money(amt)+' ج.م بتاريخ '+APP.fmtDate(d)+' من الخزنة، والرصيد هيزيد '+APP.money(amt)+' ج.م.')
+      : ('هيتسجل خروج '+APP.money(amt)+' ج.م من الخزنة كمشتريات على العقد بتاريخ '+APP.fmtDate(d)+'. الرصيد هينقص '+APP.money(amt)+' ج.م مرة واحدة، ومش هيتسجل تاني.'))+
+    '\n\nالحركة بتتسجل في سجل التعديلات.',
+    function(){ APP.ecCashOut(); }, on? 'شيل المشتريات' : 'سجّل المشتريات');
+};
+APP.ecCashOut=function(){
+  var f=APP._ec; if(!f) return;
+  var k=APP.db.contracts.filter(function(x){ return x.id===f.kid; })[0]; if(!k) return;
+  var was=!!k.cashOut, amt=APP.round2(+k.cash||0), d=k.date||APP.regDateOf(k);
+  k.cashOut = was?0:1;
+  var c=(APP.customerOf(k.customerId)||{}).name||'';
+  if(APP.audit) APP.audit('مشتريات العقد من الخزنة', c+' — '+(k.cashOut?'اتسجل خروج ':'اتشال خروج ')+APP.money(amt)+' ج.م بتاريخ '+APP.fmtDate(d)+' ('+(was?'كان مسجل':'ما كانش مسجل')+' ← '+(k.cashOut?'مسجل':'مش مسجل')+') · حركة واحدة على العقد');
+  APP.save();
+  APP.closeOverlay();
+  APP.editContract(k.id);
+  APP.toast(k.cashOut? 'اتسجلت المشتريات — حركة واحدة بس' : 'اتشالت المشتريات من الخزنة');
+};
 APP.ecSave=function(ack){
   var f=APP._ec; if(!f) return;
   var k=APP.db.contracts.filter(function(x){ return x.id===f.kid; })[0]; if(!k) return;
