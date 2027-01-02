@@ -340,9 +340,10 @@ function schedHtml(k, ks){
   var unRounded = ks.sch.filter(function(it){ return (+it.paid||0)<=0.005 && !it.adj && APP.round2(it.amount)!==rawBase; });
   var discRows = ks.sch.filter(function(it){ return (+it.disc||0)>0.005; });
   var discSum = APP.round2(discRows.reduce(function(a,it){ return a+(+it.disc||0); },0));
-  if(unRounded.length || (ks.prepaid||0)>0.005 || discSum>0.005){
+  if(unRounded.length || (ks.advCut||0)>0.005 || (ks.advCredit||0)>0.005 || discSum>0.005){
     var note='كل قسط لسه ما اتدفعش مقرّب لفوق لأقرب ١٠ جنيه (القسط قبل التقريب '+APP.money(rawBase)+') — وإجمالي العقد بقى '+APP.money(ks.total)+' ج.م. أي قسط اتدفع عليه أي مبلغ فاضل بمبلغه زي ما هو.';
-    if((ks.prepaid||0)>0.005) note+=' ومبلغ '+APP.money(ks.prepaid)+' من دفعة زيادة اتحسب مدفوع على آخر الأقساط — عشان الشهر اللي بعده ما يتحسبش مدفوع، ومبلغ القسط نفسه زي ما هو.';
+    if((ks.advCut||0)>0.005) note+=' وزيادة '+APP.money(ks.advCut)+' اتدفعت مع الدفعة دي واتخصمت من مبالغ الأقساط الأخيرة من الآخر للورا ('+ks.sch.filter(function(x){return (+x.advCut||0)>0.005;}).length+' قسط) — إجمالي العقد والربح زي ما هما.';
+    if((ks.advCredit||0)>0.005) note+=' وفي '+APP.money(ks.advCredit)+' ج.م زيادة أكبر من آخر قسط، محفوظة رصيد للعميل (مش على أي قسط) — المتبقي على العقد محسوب بعدها.';
     if(discSum>0.005) note+=' وفي '+discRows.length+' قسط فاضل فيه '+APP.money(discSum)+' ج.م أقل من حد السماحية، فاتقفل كخصم ظاهر على القسط وفي كشف الحساب — مش مدفوع ومش متشال بالسكوت.';
     out+='<div style="padding:8px 12px;font-size:10.5px;color:#6B7A70;line-height:1.7;border-bottom:1px solid #F1F4F1">'+note+'</div>';
   }
@@ -352,13 +353,13 @@ function schedHtml(k, ks){
     var rest=APP.round2(it.amount-(it.paid||0));
     if(it.amount < -0.005) it.status='neg';
     var setl=APP.itLabel(it);
-    var label = it.status==='neg'?'تسوية':(setl?setl:(it.status==='paid'?'مدفوع':(it.status==='due'?'مستحق اليوم':
-      (it.status==='overdue'?('متأخر'+(it.lateDays?(' '+it.lateDays+' يوم'):'')):(it.status==='partial'?'مدفوع جزئي':'قادم')))));
+    var label = ((+it.advCut||0)>0.005 && it.amount<=0.005) ? 'مسدد بالزيادة' : (it.status==='neg'?'تسوية':(setl?setl:(it.status==='paid'?'مدفوع':(it.status==='due'?'مستحق اليوم':
+      (it.status==='overdue'?('متأخر'+(it.lateDays?(' '+it.lateDays+' يوم'):'')):(it.status==='partial'?'مدفوع جزئي':'قادم'))))));
     var color = (it.status==='paid'||setl)?'#1B6B3A':(it.status==='due'?'#8A5A11':(it.status==='grace'?'#8A5A11':(it.status==='overdue'?'#B3261E':'#9AA69D')));
     out+='<div class="sched '+cls+'" data-n="'+it.n+'"><div class="n">'+it.n+'</div><div class="dt">'+APP.fmtDate(it.due)+'</div>'+
       '<div class="st" style="color:'+color+'">'+label+
         ((+it.disc||0)>0.005 ? '<div style="font-size:9px;color:#8A5A11;margin-top:1px">خصم '+APP.money(it.disc)+'</div>' : '')+
-        ((+it.adv||0)>0.005 ? '<div style="font-size:9px;color:#1B6B3A;margin-top:1px">مدفوع مقدمًا '+APP.money(it.adv)+'</div>' : '')+
+        ((+it.advCut||0)>0.005 ? '<div style="font-size:9px;color:#8A5A11;margin-top:1px">⚠ مدفوع مقدمًا '+APP.money(it.advCut)+' — متخصم من القسط</div>' : '')+
         ((it.status==='partial'||it.status==='overdue')&&rest>0.005 ? '<div style="font-size:9px;color:#8A5A11;margin-top:1px">متبقي '+APP.money(rest)+'</div>' : '')+
       '</div><div class="amt" style="font-size:12px;min-width:60px">'+APP.money(it.amount)+'</div></div>'+
       ((it.status==='paid'||setl) ? '' :
