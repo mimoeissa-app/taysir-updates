@@ -1,12 +1,12 @@
 {
-  "versionCode": 60,
-  "versionName": "5.27",
-  "name": "Taysir-vc60.apk",
-  "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc60.apk",
-  "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc60.apk",
-  "size": 802521,
-  "md5": "8286e464165d9f33838b80e1e5cc40f2",
-  "sha256": "1cc663d6fd8543b18f281d4aeb4e66b540024cf25de374f656d6e082b71f78e2",
-  "notes": "5.27: شاشة التفعيل بقى فيها QR تحت رقم الجهاز — تمسحه بكاميرا أي موبايل وتاخده للمولّد بدل ما تكتب الرقم. وزرار «امسح الكود (كاميرا)» بيصوّر QR الكود بكاميرا الموبايل والتطبيق يقراه من الصورة ويفعّل على طول، من غير أي صلاحية كاميرا للتطبيق. وفيها كل اللي في 5.26.",
-  "publishedAt": "2027-01-01"
+ "versionCode": 61,
+ "versionName": "5.28",
+ "name": "Taysir-vc61.apk",
+ "apk": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc61.apk",
+ "url": "https://raw.githubusercontent.com/mimoeissa-app/taysir-updates/main/Taysir-vc61.apk",
+ "size": 806770,
+ "md5": "930237edfc3dc6fdc4af789d09a1414d",
+ "sha256": "f8d71fb9b6e35a79df070576b9ca1978052ba39712c4235b80ed9e1bac4c82ee",
+ "notes": "5.28: إشعارات الأقساط بقت شغالة بجد — المنبّه اليومي بيصحّي الجهاز الساعة ٩ (RTC_WAKEUP + exact لو الإذن مسموح) وبيرجع يجدول بكره، وفي الإعدادات سطر حالة وزرار «جرّب إشعار دلوقتي» وزرار «اسمح بالمنبهات». زرار «نزّل العملاء بلا رقم» (Excel بمعرّف مخفي) + «استيراد الأرقام» بيحدّث التليفون بس بمعاينة قبل الحفظ. دمج سجلين لنفس العميل من ملف العميل (قبل/بعد بالأرقام ثم تأكيد). زرار «ارفع على درايف دلوقتي» لمجلد ثابت بإعداد مرة واحدة.",
+ "publishedAt": "2027-01-01"
 }
