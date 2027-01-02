@@ -173,6 +173,53 @@ APP.oldestLegacyDate=function(){
   });
   return d||APP.today();
 };
+/* ---------- تصحيح مطابقة 28/12/2026 ----------
+   عقد أحمد حسن (تليفون سامسونج، 28/12/2026) سعر كاشه 24,000 خرج من الدرج فعلاً نفس اليوم،
+   بس اتسجل كفرق جرد في مطابقة 28/12 بدل ما يتسجل مشتريات نقدية. التصحيح: العقد بيتعلّم
+   «خرج من الخزنة» بمبلغه وتاريخه، وفرق الجرد بيرجع صفر — النقد المسجّل في 31/12 زي ما هو بالقرش،
+   والأرباح والتوزيع مش بيتأثروا. بيتنفذ مرة واحدة وبيتسجل في سجل التغييرات. */
+APP.cashOutFixTarget=function(){
+  if(!APP.db || !Array.isArray(APP.db.contracts)) return null;
+  var names={}, k=null;
+  (APP.db.customers||[]).forEach(function(c){ names[c.id]=c.name||''; });
+  (APP.db.contracts||[]).forEach(function(x){
+    if(k || !x || x.cashOut) return;
+    if(APP.round2(+x.cash||0)!==24000) return;
+    if(x.date!=='2026-12-28') return;
+    if(x.id==='k7qr0u900r' || names[x.customerId]==='أحمد حسن') k=x;
+  });
+  if(!k) return null;
+  var mv=null;
+  (APP.db.cashMoves||[]).forEach(function(m){
+    if(mv || !m) return;
+    if(m.type==='count' && m.date==='2026-12-28' && APP.round2(m.change)===-24000) mv=m;
+  });
+  if(!mv) return null;
+  return {k:k, mv:mv, name:names[k.customerId]||'', amount:APP.round2(+k.cash||0)};
+};
+APP.cashOutFixDone=function(){ return !!((APP.db.settings||{}).cashOutFix28||{}).at; };
+APP.cashOutFix=function(ack){
+  if(APP.cashOutFixDone()){ APP.toast('التصحيح اتعمل خلاص'); return; }
+  var t=APP.cashOutFixTarget();
+  if(!t){ APP.toast('مفيش عقد محتاج التصحيح ده'); return; }
+  if(!ack){
+    APP.askBox('تصحيح مطابقة 28/12',
+      'فرق الجرد '+APP.money(t.amount)+' بتاريخ 28/12/2026 هو سعر كاش عقد '+t.name+' اللي خرج من الدرج نفس اليوم ومتسجلش مشتريات.\n\n'+
+      'التصحيح: العقد هيتعلّم «خرج من الخزنة» بمبلغ '+APP.money(t.amount)+' بتاريخ 28/12/2026، وفرق الجرد هيرجع صفر.\n'+
+      'النقد المسجّل مش هيتغير، والأرباح وتوزيع المساهمين مش هيتأثروا.',
+      function(){ APP.cashOutFix(true); }, 'نفّذ التصحيح');
+    return;
+  }
+  t.k.cashOut=1;
+  t.mv.change=0;
+  t.mv.note='جرد — الفرق ده اتحوّل لمشتريات العقد بتاريخ 28/12';
+  if(!APP.db.settings) APP.db.settings={};
+  APP.db.settings.cashOutFix28={at:new Date().toISOString(), contract:t.k.id, move:t.mv.id, amount:t.amount, date:'2026-12-28'};
+  if(APP.audit) APP.audit('تصحيح مطابقة 28/12', t.name+' — '+APP.money(t.amount)+' اتحوّل من فرق جرد لمشتريات نقدية بتاريخ 28/12/2026 · النقد زي ما هو');
+  APP.save();
+  APP.toast('اتصحح — النقد زي ما هو');
+  APP.VIEWS.cashbox();
+};
 APP.addCashMove=function(kind,date,amount,note){
   note=String(note||'').trim();
   if(!manual(kind)||!dateOK(date)||date>APP.today()||(kind==='count'&&date!==APP.today())) return 'اختار تاريخ حركة صحيح لحد النهارده';
@@ -237,6 +284,9 @@ APP.VIEWS.cashbox=function(){
         '</div>';
     }).join('')+'</div>';
   }
+  if(!APP.cashOutFixDone() && APP.cashOutFixTarget()) h+='<div class="card" style="padding:11px 13px;background:#FFF8E9;border-color:#F0DFB8"><div class="nm" style="color:#8A5A00">فرق جرد 28/12 هو مشتريات عقد</div>'+
+    '<div class="meta" style="line-height:1.8">فرق '+APP.money(APP.cashOutFixTarget().amount)+' بتاريخ 28/12/2026 هو سعر كاش عقد '+APP.esc(APP.cashOutFixTarget().name)+' اللي خرج من الدرج نفس اليوم. لو حوّلناه لمشتريات نقدية على العقد، فرق الجرد بيرجع صفر والنقد المسجّل زي ما هو.</div>'+
+    '<button class="m" style="margin-top:8px;width:100%" onclick="APP.cashOutFix()">حوّله لمشتريات العقد</button></div>';
   var lc=APP.legacyCashOut();
   if(lc.count) h+='<div class="card" style="padding:11px 13px;background:#FFF8E9;border-color:#F0DFB8"><div class="nm" style="color:#8A5A00">مشتريات عقود قديمة مش مسجلة في الخزنة</div>'+
     '<div class="meta" style="line-height:1.8">'+lc.count+' عقد اتسجلوا قبل قاعدة الخروج النقدي، بمشتريات '+APP.money(lc.sum)+' ج.م. من غيرها الرصيد المحسوب أعلى من الحقيقة.</div>'+
