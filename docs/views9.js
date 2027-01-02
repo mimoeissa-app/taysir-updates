@@ -331,7 +331,8 @@ APP.contractState=function(k){
   var r=APP.rescheduleOf(k);
   var paidForSeg = r ? APP.round2(Math.max(0, paid+disc-(+r.paidAt||0))) : paid;
   /* الدفعات بتتوزّع دفعة دفعة بالتاريخ — مش مبلغ واحد مدموج، عشان مفيش قسط يبان متأخر وهو مدفوع */
-  var prepaid = r ? APP.allocPay(sch, APP.segPays(k, r, paidForSeg)) : APP.allocPay(sch, APP.paymentsOf(k.id));
+  var _al = r ? APP.allocPaySlices(sch, APP.segPays(k, r, paidForSeg)) : APP.allocPaySlices(sch, APP.paymentsOf(k.id));
+  var prepaid = _al.prepaid, advCut = APP.round2(_al.advCut||0), advCredit = APP.round2(_al.advCredit||0);
   if(!r && disc) allocTail(sch, disc);
   sch=APP.roundUnpaid(sch);
   var overdue=0, overdueAmt=0, dueToday=0, dueTodayAmt=0, next=null, remaining=0, graceCnt=0, graceAmt=0, maxLate=0;
@@ -345,14 +346,14 @@ APP.contractState=function(k){
     remaining=APP.round2(remaining+it.amount-it.paid-(+it.disc||0));
   });
   var roundDisc=sch.reduce(function(a,it){ return APP.round2(a+(+it.disc||0)); },0);
-  var schedTotal = APP.round2(APP.schTotal(sch));
+  var schedTotal = APP.round2(APP.schTotal(sch)+advCut);
   /* الإجمالي المعروض = الإجمالي المخزّن + التعديل (زي التقفيل) — والجدول بيحمل المتبقي بس.
      كده العقد المعاد جدولته بيوري إجماليه الأصلي والمدفوع كله، والرصيد بيتحسب من جدوله. */
   var total = r ? APP.round2((+k.total||0)+adj)
                 : (sch.length ? schedTotal : APP.round2((+k.total||0)+adj));
   var settled = r ? paidForSeg : APP.round2(paid+disc);
   var bal = r ? APP.round2(schedTotal-settled-roundDisc) : APP.round2(total-settled-roundDisc);
-  return {sch:sch, paid:paid, settled:settled, prepaid:prepaid, adjTotal:adj, roundDisc:roundDisc, discount:APP.round2(disc+roundDisc), total:total, schedTotal:schedTotal, baseTotal:APP.round2((+k.total||0)+adj), balance:bal<0?0:bal, credit:bal<0?APP.round2(-bal):0,
+  return {sch:sch, paid:paid, settled:settled, prepaid:prepaid, advCut:advCut, advCredit:advCredit, adjTotal:adj, roundDisc:roundDisc, discount:APP.round2(disc+roundDisc), total:total, schedTotal:schedTotal, baseTotal:APP.round2((+k.total||0)+adj), balance:bal<0?0:bal, credit:bal<0?APP.round2(-bal):0,
           overdue:overdue, overdueAmt:overdueAmt, dueToday:dueToday, dueTodayAmt:dueTodayAmt,
           grace:graceCnt, graceAmt:graceAmt, graceDays:graceDays, maxLate:maxLate,
           next:next, remaining:remaining, progress:(total? Math.min(100, Math.round(settled/total*100)) : 0)};
