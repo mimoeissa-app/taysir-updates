@@ -2,11 +2,11 @@
 (function(){
 'use strict';
 var APP=window.APP;
-var labels={deposit:'إيداع', withdraw:'سحب', capital:'تمويل رأس مال نقدي', purchase:'شراء بضاعة نقدًا', count:'مطابقة النقد الفعلي', opening:'رصيد افتتاحي', down:'مقدم عقد', pay:'تحصيل قسط', expense:'مصروف نقدي', partner:'سحب مساهم', diff:'ترحيل'};
+var labels={deposit:'إيداع', withdraw:'سحب', capital:'تمويل رأس مال نقدي', purchase:'شراء بضاعة نقدًا', count:'مطابقة النقد الفعلي', opening:'رصيد افتتاحي', down:'مقدم عقد', pay:'تحصيل قسط', expense:'مصروف نقدي', partner:'سحب مساهم', diff:'ترحيل', profitPay:'سداد أرباح مستحقة'};
 function dateOK(s){ return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && APP.iso(APP.parse(s))===s; }
 function cents(x){ var n=+x; return isFinite(n)&&Math.abs(n)<1e12 ? Math.round(n*100) : 0; }
 function cashMethod(m){ return /^(كاش|نقدي|نقدا|نقدًا|cash)$/i.test(String(m||'').trim()); }
-function manual(k){ return ['deposit','withdraw','capital','purchase','count','opening','diff'].indexOf(k)>=0; }
+function manual(k){ return ['deposit','withdraw','capital','purchase','count','opening','diff','profitPay'].indexOf(k)>=0; }
 APP.cashLedger=function(asOf){
   var db=APP.db, rows=[], byContract=Object.create(null), names=Object.create(null), partners=Object.create(null);
   var undated=0, unclassified=0, nMissing=0;
