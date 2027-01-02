@@ -430,7 +430,7 @@ APP.VIEWS.partners=function(){
           '<button class="btn ghost" style="padding:2px 7px;font-size:9.5px;line-height:1.6;white-space:nowrap;margin-top:4px" onclick="event.stopPropagation();APP.editWithdrawal(null,\'__mgmt__\',\'#/partners\')">سحب</button></td></tr>'+
         APP.adminMemberRows(mg).map(function(m){
           var stA=APP.capState(m.id, APP.today(), 0);
-          return '<tr style="background:#FAFBFA"><td style="padding-right:22px"><span style="color:#6B7A70">↳</span> '+APP.esc(m.name)+
+          return '<tr style="background:#FAFBFA"><td style="padding-right:22px"><span style="color:#6B7A70">•</span> '+APP.esc(m.name)+
             '<div style="font-size:10px;color:#8A968D;margin-top:2px">اسم داخل نصيب الإدارة · نصيبه '+APP.money(m.share)+'</div></td>'+
             '<td class="num">—</td><td class="num">'+APP.pctHtml(m.pct)+'</td>'+
             '<td class="num">'+APP.money(m.withdrawn)+
