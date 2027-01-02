@@ -360,7 +360,9 @@ APP.closingModel=function(year,q){
     ['منه متأخر حتى نفس التاريخ', APP.money(s.overdueAmt)+' · '+s.overdueCount+' قسط', (s.overdueAmt>0.005?'red':''), s.overdueCustomers+' عميل عليهم متأخر'],
     ['رصيد للعملاء (دفع زيادة)', APP.money(s.creditEnd||0), ((s.creditEnd||0)>0.005?'gold':''), 'بند مستقل — مش بيتسوّى تلقائيًا'],
     ['إجمالي أصول النشاط (نقدي + أرصدة − رصيد دائن)', APP.money(s.assets), 'green'],
-    ['رأس مال المساهمين', APP.money(s.capital), '', 'قيمة المساهمات المسجلة؛ النقد اللي دخل فعلاً بيتسجل في الخزنة'],
+    ['رأس مال المساهمين', APP.money(s.capital), '', 'قيمة المساهمات المسجلة + الأرباح اللي اترحّلت لرأس المال؛ النقد اللي دخل فعلاً بيتسجل في الخزنة'],
+    (function(){ var rl=APP.distRollTotalUntil(r.to); return rl>0.005 ? ['منها أرباح مرحّلة لرأس المال', APP.money(rl), 'gold', 'ترحيل أنصبة المساهمين من توزيعات سابقة — مش كاش'] : null; })(),
+    (function(){ var pr=APP.payableRemainingAll(); return pr>0.005 ? ['أرباح مستحقة غير مدفوعة (التزام)', APP.money(pr), 'red', 'أقساط أرباح مجدولة لسه ما اتدفعتش — بتتسدد من شاشة التقفيل'] : null; })(),
     ['مسحوبات المساهمين من البداية', APP.money(s.cashWithdrawals), '', 'كل اللي اتسحب لحد آخر الفترة'],
     ['عائد رأس المال على الفترة', (pct===null?'—':(pct+'%')), '', (cap>0? (APP.money(s.realized)+' ربح على رأس مال '+APP.money(cap)) : 'مفيش مساهمين مسجلين')]
   ];
@@ -370,6 +372,234 @@ APP.closingModel=function(year,q){
           splitSegments:pr.segments||[],
           adminDetails:snap?(Array.isArray(snap.adminDetails)?snap.adminDetails:[]):APP.closingAdminDetails(partners,r.from,r.to),
           adminDetailsUnavailable:!!(snap && !Array.isArray(snap.adminDetails))};
+};
+
+/* ================= توزيع أرباح السنة: مستحق بجدول + ترحيل لرأس المال ================= */
+/* قرار أحمد (٢ يناير ٢٠٢٧): نصيب إدارة الشركة يفضل «مستحق» ويتجدول على ٣ شهور بحد أقصى،
+   ونصيب المساهمين يترحّل لرأس المال (إعادة تدوير) بدل ما يتدفع كاش.
+   الترحيل بيتسجل إيداع بتاريخ ١/١ من السنة اللي بعدها، فمبيغيّرش توزيع السنة المقفولة،
+   وبيزوّد نسبة المساهم في السنوات اللي بعدها. السداد بيتسجل حركة خزنة «سداد أرباح مستحقة». */
+APP.DIST_MAX_MONTHS=3;
+APP.distList=function(){ if(!Array.isArray(APP.db.distributions)) APP.db.distributions=[]; return APP.db.distributions; };
+APP.payableList=function(){ if(!Array.isArray(APP.db.payables)) APP.db.payables=[]; return APP.db.payables; };
+APP.distOf=function(year){ return APP.distList().filter(function(d){ return +d.year===+year; })[0]||null; };
+/* تواريخ أقساط المستحق.
+   الافتراضي: أول ٣ شهور بعد تاريخ التنفيذ.
+   وللمساهم اللي بيتصفّى (ليه تاريخ نهاية) خيارين:
+   (أ) «نفس يوم آخر عقد» — الجدول بيمشي على نفس يوم الشهر اللي خرج فيه، من الشهر اللي بعده.
+   (ب) «يبدأ من تاريخ آخر عقد» — أول قسط في يوم خروجه نفسه، وبعده شهري. */
+APP.distStartOf=function(year, row, mode){
+  var n=APP.DIST_MAX_MONTHS, end=(row&&row.endDate)?row.endDate:'';
+  var out=[], i;
+  if(end && mode==='fromEnd'){ for(i=0;i<n;i++) out.push(APP.addMonths(end,i)); return out; }
+  if(end){ for(i=1;i<=n;i++) out.push(APP.addMonths(end,i)); return out; }
+  return APP.distDues(APP.today(), n);
+};
+/* تواريخ أقساط المستحق: أول ٣ شهور بعد تاريخ التنفيذ */
+APP.distDues=function(from, n){
+  var d=String(from||APP.today()), y=+d.slice(0,4), mo=+d.slice(5,7), out=[];
+  var start=(mo>=12) ? (y+1)+'-01-01' : y+'-'+('0'+(mo+1)).slice(-2)+'-01';
+  for(var i=0;i<n;i++) out.push(APP.addMonths(start,i));
+  return out;
+};
+/* اختيار كل مستفيد: «ترحيل لرأس المال» أو «جدولة مستحق». الافتراضي: المساهم → ترحيل،
+   والإدارة والمساهم اللي بيتصفّى → مستحق. الاختيار بيتحفظ في الجلسة لحد التنفيذ. */
+APP._distPick={};
+APP.distPickKey=function(year,id){ return year+':'+id; };
+APP._distStart={};
+APP.distSetStart=function(year,id,mode){
+  year=+year;
+  APP._distStart[APP.distPickKey(year,id)] = (mode==='fromEnd'?'fromEnd':'afterEnd');
+  if(APP.VIEWS.closing) APP.VIEWS.closing(year,0);
+};
+APP.distSetAction=function(year,id,action){
+  year=+year;
+  var p=APP.distPlan(year);
+  var row=null;
+  if(p.mgmt && String(p.mgmt.id)===String(id)) row=p.mgmt;
+  else row=p.partners.filter(function(x){ return String(x.id)===String(id); })[0];
+  if(!row) return;
+  if(row.isMgmt && action==='capital'){
+    APP.toast('إدارة الشركة مالهاش رأس مال — سيبها مستحقة');
+    return;
+  }
+  APP._distPick[APP.distPickKey(year,id)]=action;
+  if(APP.VIEWS.closing) APP.VIEWS.closing(year,0);
+};
+APP.distPlan=function(year){
+  year=+year;
+  var m=APP.closingModel(year,0), prs=m.partners||[];
+  var plan={year:year, base:APP.round2(m.distributable||0), mgmt:null, partners:[],
+            rollTotal:0, payableTotal:0, applied:!!APP.distOf(year)};
+  prs.forEach(function(r){
+    var net=APP.round2(r.net||0);
+    var row={id:r.id, name:r.name, isMgmt:!!r.isMgmt, share:APP.round2(r.share||0),
+             withdrawn:APP.round2(r.withdrawn||0), net:net, ended:!!(r.endDate&&r.endDate!==''),
+             endDate:r.endDate||'', startMode:(APP._distStart[APP.distPickKey(year,r.id)]||'afterEnd'), action:'none'};
+    var pick=APP._distPick[APP.distPickKey(year,r.id)];
+    if(net>0.005){
+      if(row.isMgmt) row.action='payable';                       /* الإدارة مستحقة دايمًا */
+      else if(pick==='payable' || pick==='capital') row.action=pick;
+      else row.action = row.ended ? 'payable' : 'capital';       /* الافتراضي */
+    }
+    if(row.action==='payable') plan.payableTotal=APP.round2(plan.payableTotal+net);
+    else if(row.action==='capital') plan.rollTotal=APP.round2(plan.rollTotal+net);
+    if(row.isMgmt) plan.mgmt=row; else plan.partners.push(row);
+  });
+  return plan;
+};
+/* تنفيذ الخطة: ترحيل أنصبة المساهمين لرأس المال + جدول مستحق للإدارة (والمساهم المنتهي) */
+APP.distApply=function(year, ack){
+  year=+year;
+  if(APP.distOf(year)){ APP.toast('توزيع '+year+' اتنفذ خلاص'); return null; }
+  var p=APP.distPlan(year);
+  var payableRows=[];
+  if(p.mgmt && p.mgmt.net>0.005) payableRows.push(p.mgmt);
+  p.partners.forEach(function(r){ if(r.action==='payable') payableRows.push(r); });
+  if(!ack){
+    var lines=['ترحيل لرأس المال: '+APP.money(p.rollTotal)+' ج.م ('+p.partners.filter(function(r){return r.action==='capital';}).length+' مساهم)',
+               'مستحق بجدول '+APP.DIST_MAX_MONTHS+' شهور: '+APP.money(p.payableTotal)+' ج.م ('+payableRows.map(function(r){return r.name;}).join(' · ')+')'];
+    APP.askBox('تنفيذ توزيع '+year,
+      'الربح القابل للتوزيع: '+APP.money(p.base)+' ج.م\n\n'+lines.join('\n')+
+      '\n\nالترحيل مش بيخرج كاش — بيزوّد رأس مال كل مساهم من ١/١/'+(year+1)+'. والمستحق بيتسجل التزام بجدول شهري، وبيتسدد من شاشة «الأرباح المستحقة».',
+      function(){ APP.distApply(year, true); }, 'نفّذ التوزيع');
+    return null;
+  }
+  var at=new Date().toISOString(), rollDate=(year+1)+'-01-01';
+  var rec={id:APP.uid('dist'), year:year, at:at, base:p.base, rollTotal:p.rollTotal, payableTotal:p.payableTotal,
+           partners:p.partners.map(function(r){ return {id:r.id,name:r.name,net:r.net,action:r.action}; }),
+           mgmt:(p.mgmt? {id:p.mgmt.id,name:p.mgmt.name,net:p.mgmt.net,action:p.mgmt.action}:null), payableIds:[]};
+  APP.ensureDeposits();
+  p.partners.forEach(function(r){
+    if(r.action!=='capital' || r.net<=0.005) return;
+    APP.db.deposits.push({id:APP.uid('d'), partnerId:r.id, amount:r.net, date:rollDate,
+      note:'ترحيل أرباح '+year+' لرأس المال', source:'profit', year:year, createdAt:at});
+  });
+  payableRows.forEach(function(r){
+    var net=r.net, n=(net<=500 ? 1 : APP.DIST_MAX_MONTHS);   /* مبلغ صغير ما يتقسمش على ٣ شهور */
+    var dues=APP.distStartOf(year, r, r.startMode).slice(0,n);
+    var per=Math.floor(net/n*100)/100, rem=APP.round2(net-per*(n-1));
+    var insts=[];
+    for(var i=0;i<n;i++) insts.push({n:i+1, due:dues[i], amount:(i===n-1?rem:per), paid:0, paidAt:'', moveId:''});
+    var pay={id:APP.uid('pay'), kind:'profit', year:year, ownerId:r.id, owner:r.name,
+             startMode:r.startMode||'', endDate:r.endDate||'',
+             title:'أرباح '+year+' — '+r.name, total:net, createdAt:at, installments:insts};
+    APP.payableList().push(pay);
+    rec.payableIds.push(pay.id);
+  });
+  APP.distList().push(rec);
+  if(APP.audit) APP.audit('تنفيذ توزيع أرباح', year+' — ترحيل لرأس المال '+APP.money(p.rollTotal)+' · مستحق مجدول '+APP.money(p.payableTotal));
+  APP.save();
+  APP.toast('اتنفذ التوزيع');
+  return rec;
+};
+/* سداد قسط من المستحق: حركة خزنة «سداد أرباح مستحقة» — بتتسجل مرة واحدة لكل قسط */
+APP.payPayable=function(payId, n, ack){
+  var pay=APP.payableList().filter(function(x){ return x.id===payId; })[0];
+  if(!pay) return;
+  var inst=(pay.installments||[]).filter(function(x){ return +x.n===+n; })[0];
+  if(!inst || (+inst.paid||0)>0.005){ APP.toast('القسط ده اتسدد خلاص'); return; }
+  var amt=APP.round2(inst.amount);
+  if(!ack){
+    var cash=APP.round2(APP.cashLedger(APP.today()).balance), after=APP.round2(cash-amt);
+    APP.askBox('سداد قسط مستحق',
+      pay.title+'\nالقسط '+inst.n+' من '+pay.installments.length+' · '+APP.money(amt)+' ج.م · استحقاق '+APP.fmtDate(inst.due)+
+      '\n\nهيتسجل خروج '+APP.money(amt)+' من الخزنة بتاريخ النهاردة.'+
+      '\nالكاش المتاح: '+APP.money(cash)+' ج.م · بعد السداد: '+APP.money(after)+' ج.م.'+
+      (after<0 ? '\n\n⚠ الرصيد هيبقى سالب — الكاش اللي في الخزنة مش كافي لسداد القسط ده دلوقتي.' : ''),
+      function(){ APP.payPayable(payId, n, true); }, 'سدّد '+APP.money(amt));
+    return;
+  }
+  var date=APP.today();
+  if(APP.isYearLocked(APP.yearOf(date))){ APP.toast('السنة مقفولة — غيّر تاريخ السداد لسنة مفتوحة'); return; }
+  var mv={id:APP.uid('cm'), type:'profitPay', date:date, note:pay.title+' · قسط '+inst.n+'/'+pay.installments.length,
+          change:-amt, payableId:pay.id, inst:inst.n, createdAt:new Date().toISOString()};
+  if(!Array.isArray(APP.db.cashMoves)) APP.db.cashMoves=[];
+  APP.db.cashMoves.push(mv);
+  inst.paid=amt; inst.paidAt=date; inst.moveId=mv.id;
+  if(APP.audit) APP.audit('سداد أرباح مستحقة', pay.title+' — قسط '+inst.n+' · '+APP.money(amt));
+  APP.save();
+  APP.toast('اتسدد القسط');
+};
+APP.payableRemaining=function(pay){
+  return APP.round2((pay.installments||[]).reduce(function(a,i){ return a+Math.max(0,(+i.amount||0)-(+i.paid||0)); },0));
+};
+APP.payablesOpen=function(){
+  return APP.payableList().filter(function(p){ return APP.payableRemaining(p)>0.005; });
+};
+APP.payableRemainingAll=function(){
+  return APP.round2(APP.payableList().reduce(function(a,p){ return a+APP.payableRemaining(p); },0));
+};
+/* إجمالي الأرباح اللي اترحّلت لرأس المال لحد تاريخ معيّن (من سجلات الإيداع source=profit) */
+APP.distRollTotalUntil=function(d){
+  var t=0;
+  (APP.db.deposits||[]).forEach(function(x){
+    if(x.source!=='profit') return;
+    if(d && x.date && x.date>d) return;
+    t=APP.round2(t+(+x.amount||0));
+  });
+  return t;
+};
+/* كارت الخطة في شاشة التقفيل السنوي */
+APP.distCardHtml=function(year){
+  year=+year;
+  var rec=APP.distOf(year);
+  var h='';
+  if(rec){
+    h+='<div class="card" style="padding:12px 13px"><div class="nm">توزيع '+year+' اتنفذ '+APP.fmtWhen(rec.at)+'</div>'+
+       '<div style="font-size:11.5px;line-height:1.9;color:#3E4C43;margin-top:6px">'+
+       'ترحيل لرأس المال: <b>'+APP.money(rec.rollTotal)+'</b> (من ١/١/'+(year+1)+') · مستحق مجدول: <b>'+APP.money(rec.payableTotal)+'</b>'+
+       '</div></div>';
+    h+=APP.payablesHtml(rec.payableIds);
+    return h;
+  }
+  var p=APP.distPlan(year);
+  h+='<div class="card" style="padding:12px 13px"><div class="nm">خطة التوزيع (قرار ٢ يناير): مستحق مجدول + ترحيل لرأس المال</div>'+
+     '<table style="margin-top:8px"><thead><tr><th>المساهم</th><th>نصيبه</th><th>مسحوب</th><th>الصافي</th><th>يتعمل فيه إيه</th></tr></thead><tbody>';
+  var rows=[];
+  if(p.mgmt) rows.push(p.mgmt);
+  rows=rows.concat(p.partners);
+  h+=rows.map(function(r){
+    var act;
+    if(r.net<=0.005) act='<span class="chip n">مفيش مبلغ</span>';
+    else if(r.isMgmt) act='<span class="chip g">مستحق — جدول '+APP.DIST_MAX_MONTHS+' شهور</span><div style="font-size:9.5px;color:#8A968D;margin-top:2px">الإدارة مالهاش رأس مال، فالترحيل مش بيمشي عليها</div>';
+    else act='<div class="methods" style="margin:0">'+
+      '<button class="m '+(r.action==='capital'?'on':'')+'" onclick="APP.distSetAction('+year+',\''+r.id+'\',\'capital\')">ترحيل لرأس المال</button>'+
+      '<button class="m '+(r.action==='payable'?'on':'')+'" onclick="APP.distSetAction('+year+',\''+r.id+'\',\'payable\')">مستحق ٣ شهور</button>'+
+      '</div>'+
+      (r.action==='payable' && r.endDate ?
+        '<div style="font-size:9.5px;color:#8A968D;margin-top:4px">خارج في '+APP.fmtDate(r.endDate)+' — بداية الجدول:</div>'+
+        '<div class="methods" style="margin:2px 0 0">'+
+        '<button class="m '+(r.startMode!=='fromEnd'?'on':'')+'" onclick="APP.distSetStart('+year+',\''+r.id+'\',\'afterEnd\')">نفس يوم آخر عقد</button>'+
+        '<button class="m '+(r.startMode==='fromEnd'?'on':'')+'" onclick="APP.distSetStart('+year+',\''+r.id+'\',\'fromEnd\')">يبدأ من تاريخ آخر عقد</button>'+
+        '</div>'+
+        '<div style="font-size:9.5px;color:#6B7A70;margin-top:2px">أول قسط: '+APP.fmtDate(APP.distStartOf(year,r,r.startMode)[0])+'</div>' : '');
+    return '<tr><td>'+APP.esc(r.name)+'</td><td class="num">'+APP.money(r.share)+'</td><td class="num">'+APP.money(r.withdrawn)+'</td><td class="num" style="font-weight:700">'+APP.money(r.net)+'</td><td>'+act+'</td></tr>';
+  }).join('');
+  h+='</tbody></table>'+
+     '<div style="font-size:11px;color:#6B7A70;line-height:1.85;margin-top:8px">'+
+     'الترحيل: <b>'+APP.money(p.rollTotal)+'</b> بيزوّد رأس مال كل مساهم من ١/١/'+(year+1)+' (مش كاش، ومش بيغيّر توزيع '+year+'). '+
+     'المستحق: <b>'+APP.money(p.payableTotal)+'</b> على '+APP.DIST_MAX_MONTHS+' أقساط شهرية تبدأ '+APP.fmtDate(APP.distDues(APP.today(),1)[0])+'.'+
+     '</div>'+
+     '<button class="btn" style="margin-top:10px" onclick="APP.distApply('+year+')">تنفيذ خطة التوزيع</button></div>';
+  return h;
+};
+APP.payablesHtml=function(ids){
+  var list=APP.payableList().filter(function(p){ return !ids || ids.indexOf(p.id)>=0; });
+  if(!list.length) return '';
+  return list.map(function(p){
+    var rem=APP.payableRemaining(p);
+    return '<div class="card" style="padding:11px 13px;margin-top:8px"><div class="nm">'+APP.esc(p.title)+'</div>'+
+      '<div style="font-size:11px;color:#6B7A70;margin-top:3px">إجمالي '+APP.money(p.total)+' · متبقي <b>'+APP.money(rem)+'</b></div>'+
+      (p.installments||[]).map(function(i){
+        var paid=(+i.paid||0)>0.005;
+        return '<div style="display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11.5px">'+
+          '<div style="flex:1">قسط '+i.n+' · '+APP.fmtDate(i.due)+' · '+APP.money(i.amount)+'</div>'+
+          (paid ? '<span class="chip g">مسدد '+APP.fmtDate(i.paidAt)+'</span>'
+                : '<button class="m" onclick="APP.payPayable(\''+p.id+'\','+i.n+')">سدّد</button>')+
+          '</div>';
+      }).join('')+'</div>';
+  }).join('');
 };
 
 /* تصدير نفس بنود الشاشة (سنوي) — أرقام مش نصوص عشان تتحسب في الإكسل */
@@ -578,6 +808,9 @@ APP.VIEWS.closing=function(year,q){
       '<span>من الربح '+APP.money(sumWdP)+'</span><span>·</span>'+
       '<span>من رأس المال '+APP.money(sumWdC)+'</span><span>·</span>'+
       '<span>الصافي '+APP.money(sumNet)+'</span></div></div>';
+  }
+  if(m.isAnnual && m.partners.length){
+    h+='<div class="sectionhead"><h2>خطة توزيع '+year+' — ترحيل لرأس المال أو جدولة مستحق</h2></div>'+APP.distCardHtml(year);
   }
   h+='<button type="button" class="btn ghost" onclick="APP.shareClosingDistribution('+year+','+q+')">صورة توزيع الأرباح</button>';
   if(m.partners.length && (m.splitSegments||[]).length){
