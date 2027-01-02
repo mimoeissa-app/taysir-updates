@@ -411,6 +411,25 @@ APP.savePay = function(){
   if(p.date>APP.today()){ APP.toast('تاريخ الدفعة بعد النهاردة — صحّحه'); return; }
   var py=APP.yearOf(p.date);
   if(APP.isYearLocked(py)){ APP.toast('سنة '+py+' مقفولة — غيّر التاريخ لسنة مفتوحة'); return; }
+  /* حماية من التكرار: نفس العقد + نفس المبلغ + نفس التاريخ اتسجل قبل كده قريب؟
+     بنسأل قبل ما تتسجل، ومفيش حاجة بتتسجل من غير موافقة. */
+  if(!p._dupOk){
+    var _now=Date.now();
+    var _dup=(APP.db.payments||[]).filter(function(x){
+      if(String(x.contractId)!==String(p.kid)) return false;
+      if(APP.round2(+x.amount||0)!==amt) return false;
+      if(String(x.date||'')!==String(p.date||'')) return false;
+      var t=Date.parse(x.createdAt||'');
+      return !isNaN(t) && (_now-t)<30*60*1000;
+    })[0];
+    if(_dup){
+      APP.askBox('دفعة مكررة؟',
+        'فيه دفعة بنفس المبلغ ('+APP.money(amt)+') على نفس العقد بنفس التاريخ اتسجلت '+APP.fmtWhen(_dup.createdAt)+'.\n\nلو دي نفس الدفعة، متسجلهاش تاني. اضغط «سجّل برضه» بس لو العميل دفع فعلاً مرتين.',
+        function(){ APP._busy['fn:savePay']=0; APP._pay._dupOk=true; APP.savePay(); },
+        'سجّل برضه', 'رجوع');
+      return;
+    }
+  }
   APP._payBusy=true; setTimeout(function(){ APP._payBusy=false; }, 1500);
   var pid=APP.uid('p');
   APP.db.payments.push({id:pid, contractId:p.kid, amount:amt, date:p.date, createdAt:new Date().toISOString(), method:p.method, note:p.note||''});
@@ -477,7 +496,7 @@ APP.VIEWS.settings = function(){
   var _u=APP.updateState();
   var __unusedUpdState = !APP.updateUrl() ? 'مفيش رابط متظبط — التحديث التلقائي متوقف'
     : (_u ? (_u.error ? ('آخر فحص فشل: '+_u.error)
-      : (_u.newer ? ('فيه إصدار أحدث: '+((_u.info||{}).versionName||'')) : 'إنت على آخر إصدار'))
+      : (APP.updNewerNow(_u) ? ('فيه إصدار أحدث: '+((_u.info||{}).versionName||'')) : 'إنت على آخر إصدار'))
     : 'لسه مفحصش');
   var h=APP.header({back:'APP.go(\'#/reports\')', title:'الإعدادات'});
   h+='<div class="scroll">'+
