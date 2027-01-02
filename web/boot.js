@@ -3,6 +3,59 @@
 'use strict';
 var APP=window.APP;
 
+/* ================= ضغطة واحدة = عملية واحدة ================= */
+/* كل زرار حفظ/تسجيل بيتقفل بعد أول ضغطة لحد ما العملية تخلص، وأي ضغطة تانية على نفس الزرار
+   بتتلغي (مش بتنفّذ ومش بتسجل). وفوق كده حارس جوه دوال الحفظ نفسها، فلو الضغطة وصلت من الكود
+   أو من الكيبورد برضه العملية ما تتسجلش مرتين. */
+APP._busy=Object.create(null);
+APP.busy=function(key, ms){
+  var now=Date.now(), t=APP._busy[key]||0, win=(ms||1200);
+  if(now-t<win) return true;      /* نفس العملية لسه شغالة — ارفض الضغطة */
+  APP._busy[key]=now;
+  return false;
+};
+/* أزرار التنقّل والإظهار مش بتسجل حاجة، فمش محتاجة قفل */
+APP.tapFree=function(el){
+  var oc=String((el&&el.getAttribute&&el.getAttribute('onclick'))||'');
+  return /^APP\.(go|back|closeOverlay|closeOpenSummary|toggle|payMethod|payPick|setTheme|open|copy|share|whatsapp|waDue|callCustomer|photo|scroll|psManual|psSum|askClose)/.test(oc);
+};
+(function tapLock(){
+  document.addEventListener('click', function(e){
+    var el=e.target, guard=null, hops=0;
+    while(el && el!==document.body && hops<6){
+      if(el.tagName==='BUTTON' || el.hasAttribute('onclick')){ guard=el; break; }
+      el=el.parentNode; hops++;
+    }
+    if(!guard || guard.disabled || APP.tapFree(guard)) return;
+    var now=Date.now(), last=+guard.getAttribute('data-taplt')||0;
+    if(last && now-last<1200){
+      e.preventDefault(); e.stopPropagation();
+      if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      try{ APP.toast('اتسجلت — استنى لحظة'); }catch(err){}
+      return false;
+    }
+    guard.setAttribute('data-taplt', now);
+    guard.setAttribute('disabled','disabled');
+    guard.style.pointerEvents='none';
+    guard.style.opacity='.55';
+    setTimeout(function(){ guard.removeAttribute('disabled'); guard.style.pointerEvents=''; guard.style.opacity=''; }, 1200);
+  }, true);
+})();
+/* حارس تاني جوه دوال الحفظ نفسها */
+(function guardSaves(){
+  var names=['savePay','saveContract','confirmSaveContract','saveCustomer','saveCustNote','saveNewCustomer',
+             'saveExpense','saveQuickExpense','addWithdrawal','saveDeposit','savePartner','saveDue',
+             'savePaySplit','esApply','delPayment','deletePayment','delExpense','delWithdrawal','delDeposit'];
+  names.forEach(function(n){
+    var f=APP[n];
+    if(typeof f!=='function') return;
+    APP[n]=function(){
+      if(APP.busy('fn:'+n,1200)) return;
+      return f.apply(this, arguments);
+    };
+  });
+})();
+
 function start(){
 APP.load();
 APP.applyTheme();
