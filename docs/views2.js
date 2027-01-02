@@ -9,7 +9,7 @@ APP.VIEWS.newContract = function(cid){
   APP._nc = APP._nc || {};
   var f = APP._nc;
   if(f._cid !== (cid||'')){ f._cid = cid||''; f.name = c?c.name:''; f.phone = c?c.phone:''; f.item=''; f.cash=''; f.deposit=''; f.markup=30; f.months=12; f.mode='fwd'; f.inst=''; f.totalManual=''; f.date=APP.today(); f.dateAck=''; f.depDeduct=(APP.db.settings.depositDeductsFromTotal!==false);
-    f.devType=''; f.devModel=''; f.devSerial=''; f.devBuyDate=''; f.devPhoto=''; }
+    f.devType=''; f.devModel=''; f.devSerial=''; f.devBuyDate=''; f.devPhoto=''; f.cashOut=''; }
   var s=APP.db.settings;
   var h=APP.header({back: cid? 'APP.go(\'#/customer/'+cid+'\')' : 'APP.go(\'#/customers\')', title:'عقد جديد', sub: c? c.name : 'عميل جديد'});
   h+='<div class="scroll">';
@@ -52,6 +52,12 @@ APP.VIEWS.newContract = function(cid){
        '<div class="card" style="padding:11px 13px;margin-top:2px"><div style="display:flex;align-items:center;gap:10px">'+
          '<div style="flex:1"><div class="nm">المقدم يُخصم قبل حساب الزيادة</div><div class="meta">الإجمالي = (الكاش − المقدم) × (1 + النسبة). لو قفلتها، الزيادة بتتحسب على الكاش كامل. القاعدة دي بتتسجل على العقد نفسه.</div></div>'+
          '<button class="switch '+(f.depDeduct!==false?'on':'')+'" onclick="APP.ncDep('+(f.depDeduct!==false?'false':'true')+')"></button></div></div>')+
+     '<div class="lbl2">تمن البضاعة خرج من الخزنة؟</div>'+
+     '<div class="methods" id="co-row">'+
+       '<button class="m '+(f.cashOut==='yes'?'on':'')+'" onclick="APP.ncCashOut(\'yes\')">أيوه — خرج نقد</button>'+
+       '<button class="m '+(f.cashOut==='no'?'on':'')+'" onclick="APP.ncCashOut(\'no\')">لأ — مفيش حركة</button>'+
+     '</div>'+
+     '<div id="co-hint" style="font-size:10.5px;color:'+(f.cashOut?'#6B7A70':'#B3261E')+';margin:-2px 2px 8px;line-height:1.7">'+APP.ncCashOutHint()+'</div>'+
      '<div class="lbl2">نسبة المكسب</div><div class="methods" id="mk-row">'+
      APP.markupPresets().map(function(m){ return '<button class="m '+(+f.markup===+m?'on':'')+'" onclick="APP.ncSet(\'markup\','+m+')">'+m+'%</button>'; }).join('')+
      '</div>'+
@@ -102,6 +108,24 @@ APP.markupWarn = function(elId,v){
 };
 
 APP.ncDep = function(v){ APP._nc.depDeduct=!!v; APP.VIEWS.newContract(APP._nc._cid||null); };
+/* سؤال الخزنة عند حفظ عقد جديد: تمن البضاعة خرج من الخزنة؟ لازم يتجاوب قبل الحفظ.
+   «أيوه» = حركة مشتريات نقدية على العقد بتاريخه (مرة واحدة، مربوطة بالعقد).
+   «لأ» = العقد بيتسجل من غير أي حركة خزنة. التغيير بعد الحفظ من «تعديل العقد». */
+APP.ncCashOut = function(v){
+  var f=APP._nc||{};
+  f.cashOut = (v==='yes'?'yes':(v==='no'?'no':''));
+  var row=document.getElementById('co-row');
+  if(row){ Array.prototype.forEach.call(row.children,function(b,i){
+    b.className='m '+(((i===0&&f.cashOut==='yes')||(i===1&&f.cashOut==='no'))?'on':''); }); }
+  var hint=document.getElementById('co-hint');
+  if(hint){ hint.innerHTML=APP.ncCashOutHint(); hint.style.color=(f.cashOut?'#6B7A70':'#B3261E'); }
+};
+APP.ncCashOutHint = function(){
+  var f=APP._nc||{}, c=APP.ncTotals().cash;
+  if(f.cashOut==='yes') return 'هيتسجل خروج '+APP.money(c)+' ج.م من الخزنة كمشتريات على العقد بتاريخه — حركة واحدة، ومش هيتسجل تاني لو غيّرت الاختيار بعدين.';
+  if(f.cashOut==='no') return 'العقد هيتسجل من غير أي حركة في الخزنة. تقدر تغيّر الاختيار بعدين من «تعديل العقد»، والحركة تتسجل مرة واحدة بس.';
+  return 'لازم تجاوب السؤال ده قبل الحفظ — منه بيتحدد إذا كان تمن البضاعة هيتسجل خروج من الخزنة ولا لأ.';
+};
 APP.ncMode = function(m){
   APP._nc.mode=m; APP.VIEWS.newContract(APP._nc._cid||null);
 };
@@ -170,6 +194,7 @@ APP.previewContract = function(ack){
   if(APP.markupInfo(f.markup).bad){ APP.toast('النسبة لازم تكون من 0 لـ 300٪'); return; }
   if(tt.cash<=0){ APP.toast(f.mode==='rev'?'أدخل القسط الشهري':'أدخل سعر الكاش'); return; }
   if(mo<=0){ APP.toast('اختر عدد الشهور'); return; }
+  if(!f.cashOut){ APP.toast('جاوب سؤال الخزنة الأول: تمن البضاعة خرج من الخزنة؟'); return; }
   var dt=f.date||'';
   if(!dt){ APP.toast('اختار تاريخ بداية العقد'); return; }
   if(APP.isYearLocked && APP.isYearLocked(APP.yearOf(dt))){ APP.toast('سنة '+APP.yearOf(dt)+' مقفولة — مينفعش تسجل عقد جديد فيها'); return; }
@@ -211,6 +236,7 @@ APP.previewContract = function(ack){
       kv('تاريخ بداية العقد', APP.fmtDate(dt)+' · '+APP.dayName(dt))+
       kv('تاريخ التسجيل', APP.fmtDate(APP.today())+' (بيتسجل لوحده ومش بيتغير)')+
       kv('سعر الكاش', APP.money(tt.cash)+' ج.م')+
+      kv('تمن البضاعة خرج من الخزنة؟', f.cashOut==='yes' ? ('أيوه — هيتسجل خروج '+APP.money(tt.cash)+' ج.م من الخزنة') : 'لأ — مفيش حركة خزنة')+
       kv('المقدم', APP.money(dep)+' ج.م')+
       kv('نسبة المكسب', APP.money(mk)+'%')+
       kv('عدد الأقساط', mo+' قسط')+
@@ -248,7 +274,8 @@ APP.saveContract = function(){
   var _cc=APP.customerOf(cid);
   if(_cc && APP.creditBlocked){ var _cbk=APP.creditBlocked(_cc, total);
     if(_cbk){ APP.toast('حد الائتمان '+APP.money(_cbk.limit)+' ج.م — رصيده '+APP.money(_cbk.before)+' وهيصبح '+APP.money(_cbk.after)+'. زوّد الحد من ملف العميل.'); return; } }
-  var k={id:APP.uid('k'), customerId:cid, item:(f.item||'').trim(), date:dt, regDate:APP.today(), createdAt:new Date().toISOString(), cash:cash, cashOut:1, depDeduct:(f.depDeduct!==false),
+  if(!f.cashOut){ APP.toast('جاوب سؤال الخزنة الأول: تمن البضاعة خرج من الخزنة؟'); return; }
+  var k={id:APP.uid('k'), customerId:cid, item:(f.item||'').trim(), date:dt, regDate:APP.today(), createdAt:new Date().toISOString(), cash:cash, cashOut:(f.cashOut==='yes'?1:0), depDeduct:(f.depDeduct!==false),
          deposit:dep, markup:APP.markupInfo(f.markup).v, months:mo, total:total, roundMode:'ceil10', note:'', warrantyMonths:12};
   var dev={type:(f.devType||'').trim(), model:(f.devModel||'').trim(), serial:(f.devSerial||'').trim(), buyDate:f.devBuyDate||'', photo:f.devPhoto||''};
   if(dev.type||dev.model||dev.serial||dev.buyDate||dev.photo) k.dev=dev;
