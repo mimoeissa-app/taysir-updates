@@ -257,6 +257,66 @@ APP.uploadDrive=function(){
   APP.toast('الإكسل اتنزّل — الرفع على درايف من الموبايل');
 };
 
+/* ---------- الرفع المباشر على درايف: مجلد ثابت، إعداد مرة واحدة ---------- */
+APP.driveUpCfg=function(){ var s=APP.db.settings||{}; return {url:String(s.driveUrl||'').trim(), token:String(s.driveToken||'').trim()}; };
+APP.driveUpReady=function(){ var c=APP.driveUpCfg(); return !!(c.url&&c.token); };
+APP.driveUpSet=function(url,token){
+  var s=APP.db.settings;
+  s.driveUrl=String(url||'').trim(); s.driveToken=String(token||'').trim();
+  APP.save(); APP.toast('إعداد الرفع اتحفظ'); APP.VIEWS.settings();
+};
+APP.driveUpWhenTxt=function(){
+  var s=APP.db.settings||{}; if(!s.lastDriveUpAt) return '';
+  var d=new Date(s.lastDriveUpAt); if(!isFinite(d.getTime())) return '';
+  var days=Math.floor((Date.now()-d.getTime())/86400000);
+  var hh=d.getHours(), mm=d.getMinutes(), ap=hh<12?'ص':'م', h12=hh%12; if(!h12) h12=12;
+  var tm=h12+':'+(mm<10?'0':'')+mm+' '+ap;
+  if(days<=0) return 'النهاردة '+tm;
+  if(days===1) return 'امبارح '+tm;
+  return 'من '+days+' يوم ('+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+tm+')';
+};
+APP.driveUpLine=function(){
+  var c=APP.driveUpCfg();
+  if(!c.url||!c.token) return 'الرفع المباشر مش متظبط — الإعداد مرة واحدة من تحت';
+  var w=APP.driveUpWhenTxt();
+  return 'الرفع المباشر متظبط · '+(w?('آخر رفع '+w):'لسه مرفعتش منه');
+};
+APP.driveUpState=function(txt,kind){ var el=document.getElementById('du-state'); if(!el) return; el.textContent=txt;
+  el.style.color=(kind==='ok'?'#1B6B3A':(kind==='err'?'#B3261E':'#6B7A70')); };
+/* الزرار: يرفع النسخة على المجلد الثابت. لو الإعداد مش موجود أو الجسر مش موجود بيقول السبب */
+APP.driveUp=function(){
+  var c=APP.driveUpCfg();
+  if(!c.url||!c.token){ APP.toast('ظبط رابط الرفع والمفتاح من «إعداد الرفع المباشر» الأول'); return; }
+  if(APP.zipLocked()){ APP.toast('التشفير مفعّل — اكتب كلمة السر من الإعدادات الأول'); return; }
+  if(!(window.A&&A.driveUpload)){
+    /* على الكمبيوتر/المتصفح: نزّل ملف النسخة وهو يرفعه بنفسه */
+    try{ APP.saveFile('taysir-backup-'+APP.today()+'.json', APP.backupJson(), 'application/json'); }catch(e){}
+    APP.toast('الرفع المباشر على الموبايل — النسخة اتنزّلت هنا');
+    return;
+  }
+  APP.driveUpState('بيترفع على درايف…','');
+  try{ A.driveUpload(c.url, c.token, APP.backupFileName(), APP.backupJson()); }
+  catch(e){ APP.driveUpState('الرفع فشل: '+String((e&&e.message)||e),'err'); }
+};
+/* الرد من الجسر */
+window.__driveUp=function(res){
+  var r=String(res==null?'':res);
+  if(r==='ok'){
+    var s=APP.db.settings; s.lastDriveUpAt=new Date().toISOString(); APP.save();
+    if(APP.markBackup) APP.markBackup(true, APP.backupHash());
+    APP.driveUpState('اترفعت على درايف ✔ · '+APP.driveUpWhenTxt(),'ok');
+    APP.toast('اترفعت على درايف ✔');
+    return;
+  }
+  if(r==='sent'){
+    APP.driveUpState('اتبعتت — بص على مجلد درايف يتأكد إن الملف وصل','');
+    APP.toast('اتبعتت — اتأكد من مجلد درايف');
+    return;
+  }
+  var msg=r.replace(/^err:/,'')||'خطأ غير معروف';
+  APP.driveUpState('الرفع فشل: '+msg,'err');
+  APP.toast('الرفع فشل — جرّب «ارفع من شير أندرويد»');
+};
 /* «آخر نسخة» بالتاريخ والوقت */
 APP.backupWhenTxt=function(){
   var s=APP.db.settings||{};
@@ -280,6 +340,27 @@ APP.toggleNotif=function(){
   APP.toast(on?'الإشعارات اتفعلت':'الإشعارات اتقفلت');
   setTimeout(function(){ APP.VIEWS.settings(); }, 250);
 };
+/* ---------- حالة الإشعارات + تجربة فورية ---------- */
+APP.notifState=function(){ try{ return JSON.parse((window.A&&A.notifState)?A.notifState():'{}'); }catch(e){ return {}; } };
+APP.notifLine=function(){
+  var st=APP.notifState();
+  if(!window.A || !A.notifState) return 'الإشعارات على الأندرويد بس';
+  if(!st.on) return 'مقفول — شغّله من المفتاح';
+  var bits=[];
+  bits.push(st.perm?'الإذن مسموح':'الإذن مرفوض — اسمحه من إعدادات الموبايل');
+  if(st.channel===0) bits.push('قناة الإشعارات مقفولة من إعدادات الموبايل');
+  else if(st.channel>0) bits.push('القناة موجودة');
+  bits.push(st.exact?'المنبّه بيظبط على ٩ الصبح':'المنبّه مش مسموح يظبط (اسمح بالمنبهات والتذكيرات)');
+  if(st.lastDay) bits.push('آخر تنبيه اتبعت: '+st.lastDay);
+  return bits.join(' · ');
+};
+APP.notifTest=function(){
+  if(!(window.A&&A.notifTest)){ APP.toast('الإشعارات على الأندرويد بس'); return; }
+  var ok=false;
+  try{ ok=A.notifTest(); }catch(e){}
+  APP.toast(ok?'اتبعت إشعار تجريبي — بص على شريط الإشعارات':'الإشعار مش اتبعت — الإذن أو القناة مقفولة');
+};
+APP.notifExact=function(){ try{ if(window.A&&A.notifExactSettings) A.notifExactSettings(); }catch(e){} };
 APP.backupState=function(){
   var el=document.getElementById('bk-state');
   if(!el) return;
