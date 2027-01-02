@@ -436,7 +436,7 @@ APP.closingDistributionDoc=function(year,q){
       x.amountDate?APP.fmtDate(x.amountDate):'—',
       x.incomplete&&!x.share?'—':money(x.share),money(x.withdrawn),money(x.wdProfit||0),money(x.wdCapital||0),money(x.net)]);
     if(x.isMgmt){
-      m.adminDetails.forEach(function(d){ rows.push(['↳ '+d.name,'—','—',money(d.share),money(d.withdrawn),'—','—',money(d.net)]); });
+      m.adminDetails.forEach(function(d){ rows.push(['• '+d.name,'—','—',money(d.share),money(d.withdrawn),'—','—',money(d.net)]); });
     }
   });
   var notes=[];
@@ -546,7 +546,7 @@ APP.VIEWS.closing=function(year,q){
               var shM=last? APP.round2((+x.share||0)-usedS) : APP.round2((+x.share||0)/ms.length);
               usedP=APP.round2(usedP+pctM); usedS=APP.round2(usedS+shM);
               return '<div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#3C4A42;margin:4px 0;padding-right:6px">'+
-                '<span style="flex:1">↳ '+APP.esc(mm.name)+'</span>'+
+                '<span style="flex:1">• '+APP.esc(mm.name)+'</span>'+
                 '<span>'+APP.pctHtml(pctM)+'</span>'+
                 '<span>'+APP.money(shM)+'</span>'+
                 '<span style="color:#8A6A1F">مسحوبات '+APP.money(wd)+'</span></div>';
