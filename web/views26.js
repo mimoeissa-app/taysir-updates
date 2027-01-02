@@ -198,6 +198,46 @@ APP.cashOutFixTarget=function(){
   return {k:k, mv:mv, name:names[k.customerId]||'', amount:APP.round2(+k.cash||0)};
 };
 APP.cashOutFixDone=function(){ return !!((APP.db.settings||{}).cashOutFix28||{}).at; };
+/* التنفيذ نفسه — واحد للزرار اليدوي وللتنفيذ التلقائي مع التحديث.
+   بيرجّع {name, amount} لو نفّذ، وnull لو الشروط مش متطابقة أو اتعمل قبل كده. */
+APP.cashOutFixApply=function(silent){
+  if(APP.cashOutFixDone()) return null;
+  var t=APP.cashOutFixTarget();
+  if(!t) return null;
+  t.k.cashOut=1;
+  t.mv.change=0;
+  t.mv.note='جرد — الفرق ده اتحوّل لمشتريات العقد بتاريخ 28/12';
+  if(!APP.db.settings) APP.db.settings={};
+  var at=new Date().toISOString();
+  APP.db.settings.cashOutFix28={at:at, contract:t.k.id, move:t.mv.id, amount:t.amount, date:'2026-12-28', name:t.name};
+  APP.db.settings.cashOutFix28Notice={seen:false, at:at, name:t.name, amount:t.amount, date:'2026-12-28'};
+  if(APP.audit) APP.audit('تصحيح مطابقة 28/12', t.name+' — '+APP.money(t.amount)+' اتحوّل من فرق جرد لمشتريات نقدية بتاريخ 28/12/2026 · النقد زي ما هو'+(silent?' · تلقائي مع التحديث':''));
+  APP.save();
+  return {name:t.name, amount:t.amount};
+};
+/* أول تشغيل بعد التحديث: لو الشروط متطابقة بينفّذ لوحده مرة واحدة بس، والعلامة بتمنع التكرار */
+APP.autoCashOutFix=function(){
+  try{
+    if(APP._cashOutFixAutoDone) return null;
+    APP._cashOutFixAutoDone=true;
+    return APP.cashOutFixApply(true);
+  }catch(e){ return null; }
+};
+/* رسالة مرة واحدة: اتظبط تلقائي */
+APP.cashOutFixNoticeHtml=function(){
+  var n=((APP.db.settings||{}).cashOutFix28Notice)||null;
+  if(!n || n.seen) return '';
+  return '<div class="card" style="padding:12px 13px;background:#EEF7F0;border-color:#CDE6D4;margin-bottom:10px">'+
+    '<div class="nm" style="color:#1B6B3A">اتظبط تلقائي</div>'+
+    '<div class="meta" style="line-height:1.85">فرق جرد 28/12 ('+APP.money(n.amount)+' ج.م) اتحوّل لمشتريات عقد '+APP.esc(n.name)+'، والخزنة والأرباح زي ما هي. الحركة مسجلة في سجل الخزنة وفي سجل التعديلات.</div>'+
+    '<button class="m" style="margin-top:8px" onclick="APP.dismissCashOutFixNotice()">تمام</button></div>';
+};
+APP.dismissCashOutFixNotice=function(){
+  var n=((APP.db.settings||{}).cashOutFix28Notice)||null;
+  if(n){ n.seen=true; APP.save(); }
+  APP.route();
+};
+/* الزرار اليدوي — خطة بديلة لو الشروط مش متطابقة أو التلقائي ما اشتغلش */
 APP.cashOutFix=function(ack){
   if(APP.cashOutFixDone()){ APP.toast('التصحيح اتعمل خلاص'); return; }
   var t=APP.cashOutFixTarget();
@@ -210,13 +250,7 @@ APP.cashOutFix=function(ack){
       function(){ APP.cashOutFix(true); }, 'نفّذ التصحيح');
     return;
   }
-  t.k.cashOut=1;
-  t.mv.change=0;
-  t.mv.note='جرد — الفرق ده اتحوّل لمشتريات العقد بتاريخ 28/12';
-  if(!APP.db.settings) APP.db.settings={};
-  APP.db.settings.cashOutFix28={at:new Date().toISOString(), contract:t.k.id, move:t.mv.id, amount:t.amount, date:'2026-12-28'};
-  if(APP.audit) APP.audit('تصحيح مطابقة 28/12', t.name+' — '+APP.money(t.amount)+' اتحوّل من فرق جرد لمشتريات نقدية بتاريخ 28/12/2026 · النقد زي ما هو');
-  APP.save();
+  APP.cashOutFixApply(false);
   APP.toast('اتصحح — النقد زي ما هو');
   APP.VIEWS.cashbox();
 };
@@ -266,6 +300,7 @@ APP.VIEWS.cashbox=function(){
   var h=APP.header({back:'APP.go(\'#/reports\')',title:'الخزنة',sub:'سجل حركة النقدية'});
   h+='<div class="scroll"><div class="hero"><div class="l">رصيد الخزنة المسجّل</div><div class="v">'+APP.cur(m.balance)+'</div><div class="s">'+
     (m.lastCount?'آخر مطابقة: '+APP.fmtDate(m.lastCount.date)+' · '+APP.cur(m.lastCount.counted):'لسه مفيش مطابقة مع النقد الموجود فعلاً')+'</div></div>';
+  try{ h+=APP.cashOutFixNoticeHtml(); }catch(e){}
   h+='<button class="btn" onclick="APP.cashForm(\'deposit\')">تسجيل حركة نقدية</button><button class="btn ghost" onclick="APP.cashForm(\'count\')">مطابقة النقد الفعلي</button>';
   if(m.balance<0) h+='<div class="card" style="padding:10px;color:#B3261E">الرصيد المسجّل بالسالب. راجع الحركات وطابق النقد الموجود.</div>';
   if(m.nMissing) h+='<div class="card" style="padding:10px 12px"><div class="meta">' + m.nMissing +' حركة ناقصة البيانات مش داخلة في رصيد النقدية: '+APP.money(m.undated)+' من غير تاريخ، و'+APP.money(m.unclassified)+' من غير طريقة دفع.</div></div>';
