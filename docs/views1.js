@@ -23,6 +23,8 @@ APP.VIEWS = APP.VIEWS || {};
 APP.VIEWS.home = function(){
   /* ترحيل مشتريات العقود القديمة بيحصل مرة واحدة لوحده، والإشعار بيظهر تحت */
   try{ if(APP.autoLegacyCash) APP.autoLegacyCash(); }catch(e){}
+  /* تصحيح مشتريات عقد 28/12 — مرة واحدة تلقائي مع التحديث لو الشروط متطابقة */
+  try{ if(APP.autoCashOutFix) APP.autoCashOutFix(); }catch(e){}
   APP._q='';   /* بحث الرئيسية بيبدأ فاضي كل مرة — عشان ما يفلترش شاشة العملاء من غير ما يكون مكتوب */
   var s=APP.stats(), mk=APP.today().slice(0,7), i, c, st;
   var dueRows=[], over=[];
@@ -73,6 +75,7 @@ APP.VIEWS.home = function(){
      '<button class="btn ghost" style="flex:1" onclick="APP.go(\'#/today\')">لوحة النهاردة</button>'+
      '<button class="btn ghost" style="flex:1" onclick="APP.go(\'#/quote\')">حاسبة عرض سعر</button></div>';
   try{ if(APP.legacyNoticeHtml) h+=APP.legacyNoticeHtml(); }catch(e){}
+  try{ if(APP.cashOutFixNoticeHtml) h+=APP.cashOutFixNoticeHtml(); }catch(e){}
   h+='<div class="grid">'+
      kpi('مستحق اليوم', s.dueCount+' قسط', APP.money(s.dueAmt)+' ج.م','','y')+
      kpi('متأخر', APP.money(s.overdueAmt), s.overdueCount+' قسط · '+s.overdueCustomers+' عميل','red','r')+
